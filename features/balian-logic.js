@@ -13,7 +13,7 @@ export const STATUS = {
   active:  { label: 'Active',  tone: 'good' },
 };
 const RECENT_MONTHS = 2;
-const DEPOSIT = /deposit|embalase/i;
+const DEPOSIT = /deposit|embalas|crate|return bottle|retur/i; // deposit, embalase/embalasi, crates, bottle returns
 
 const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toUpperCase();
 export const custKey = (name, area) => norm(name) + '|' + norm(area);

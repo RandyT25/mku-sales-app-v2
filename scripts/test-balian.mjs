@@ -8,7 +8,7 @@ const row = (month, name = 'BALIAN Glass Still (750 ml x 12)', qty = 1, value = 
 const cust = (name, rows, extra = {}) => ({ name, area: 'UBUD', balian: rows, ...extra });
 
 test('deposit and embalase items never count', () => {
-  const c = cust('A', [row('November', 'BALIAN Crate Still 330 ml (Deposit)'), row('November', 'BALIAN Embalase Botol')]);
+  const c = cust('A', [row('November', 'BALIAN Crate Still 330 ml (Deposit)'), row('November', 'BALIAN Embalase Botol'), row('November', 'BALIAN Embalasi Botol Kaca'), row('November', 'BALIAN Return Bottle Glass 330 ml')]);
   assert.deepEqual(balianRows(c), []);
   assert.equal(buildCustomers([c], M)[0].status, 'never');
 });
