@@ -299,3 +299,11 @@ Randy compared v2's Manager Company Overview (Food: 100%) against `https://randy
 - Toolkit content is bilingual `{en, id}` objects — always access via `T()`/`TArr()`, never `.en`/`.id` directly.
 - `STOCK_MAP`'s `saldo`/`st`/`buf` fields are stale-by-design — only `code` is load-bearing (bridges product ID → warehouse code). This changes once Feature 7 (auto-regen) lands, but the "only code matters, everything else is a snapshot" contract stays.
 - Never touch `/Users/randy/mku-sales-app` or the `MKU-MKS-Area-Dashboard` pipeline repo from this project.
+
+## Intel → Balian (migration `0021_balian_feedback.sql`)
+
+- Who uses Balian comes from the sales feed (`CUSTOMERS`), not from typed data. **Active** = bought in the latest 2 months of the feed, **Stopped** = earlier only, **Never** = none. The feed covers the current year only, so history restarts each January.
+- Deposit / Embalase items never count. The Dashboard pipeline (`update_history.py`) writes an uncapped per-customer `balian` list (invoices only); this was an approved exception to the "pipeline repo is read-only" rule, because `products` is capped at 50 rows and dropped buyers. Without the field the app falls back to `products`.
+- `balian_feedback` is append-only; newest row per rep + customer is current. RLS: reps read/add own rows, Super Admin reads/deletes all.
+- Tab visible to field reps (own customers) and Super Admin (company report, all feed buckets). Hidden for Managers, Bisdev and the Nestlé coordinator by owner decision.
+- Code: `features/balian-logic.js` (pure, `scripts/test-balian.mjs`), `features/balian-ui.js`.
