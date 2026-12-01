@@ -1,19 +1,16 @@
-// Service worker disabled — unregister and clear all caches
+// Pass-through service worker (no offline cache, by design — see v2-brain.md).
+// Only clears legacy caches. It must NOT navigate open clients on activate:
+// that forced a full reload mid-boot on every fresh install/update, doubling
+// the first load. Only page navigations are proxied; everything else goes
+// straight to the network without waking the worker.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys.map(k => caches.delete(k))))
       .then(() => self.clients.claim())
-      .then(() => {
-        // Tell all open tabs to reload
-        return self.clients.matchAll({ type: 'window' }).then(clients => {
-          clients.forEach(c => c.navigate(c.url));
-        });
-      })
   );
 });
-// Pass everything through — no caching at all
 self.addEventListener('fetch', e => {
-  e.respondWith(fetch(e.request));
+  if (e.request.mode === 'navigate') e.respondWith(fetch(e.request));
 });

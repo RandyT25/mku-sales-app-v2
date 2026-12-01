@@ -938,14 +938,19 @@ function _loadFJAll() {
 // call this after a fresh login when no session existed yet at boot time.
 async function _loadAllData() {
   await window.DashboardData.loadSales();
-  window.DashboardData.loadCustomers().then(function() {
-    window._customersReady = true; window._customersAt = Date.now();
-    if (window._custTabOpen) renderCustomers();
-    if (typeof window.refreshCustIfOpen === 'function') window.refreshCustIfOpen();
-  }).catch(function() { window._customersReady = false; });
-  // Defer the SheetJS download + Excel parsing until the app has booted and
-  // the main thread is idle, so it doesn't compete with first render.
-  (window.requestIdleCallback || setTimeout)(_loadFJAll, { timeout: 3000 });
+  // customers.js is ~4.8 MB of JS — parsing it blocks the main thread, so
+  // wait until first render is done and the browser is idle. Screens that
+  // need it already handle _customersReady and re-render when it lands.
+  const idle = window.requestIdleCallback || setTimeout;
+  idle(function() {
+    window.DashboardData.loadCustomers().then(function() {
+      window._customersReady = true; window._customersAt = Date.now();
+      if (window._custTabOpen) renderCustomers();
+      if (typeof window.refreshCustIfOpen === 'function') window.refreshCustIfOpen();
+    }).catch(function() { window._customersReady = false; });
+  }, { timeout: 2500 });
+  // Same for SheetJS + Excel parsing.
+  idle(_loadFJAll, { timeout: 4000 });
 }
 window._loadAllData = _loadAllData;
 
