@@ -24,7 +24,7 @@
     // touching these files didn't actually reach an already-open tab even
     // Emitting the tags with the same per-minute `?v=`
     // query string as app-core.js fixes that the same way.
-    var _cacheBust = new Date().toISOString().slice(0, 16);
+    var _cacheBust = new Date().toISOString().slice(0, 15); // 10-min bucket = Pages' max-age
     [
       'lib/auth.js', 'lib/dashboard-data.js', 'features/competitor-intel.js',
       'features/customer-identity.js', 'features/customer-relations.js',
@@ -732,7 +732,7 @@ function _dataLoaded() {
   if (b) b.style.width = '100%';
   // Load the app JS, then check for a restorable session before deciding
   // whether the rep-picker/PIN screen needs to be shown at all.
-  _loadScript('lib/app-core.js?v=' + new Date().toISOString().slice(0,16), _bootAuth, function() {
+  _loadScript('lib/app-core.js?v=' + _cacheBust, _bootAuth, function() {
     const el = document.getElementById('load-msg');
     if (!el) return;
     el.style.color = '#F08080';
@@ -936,7 +936,7 @@ function _loadFJAll() {
 async function _loadAllData() {
   await window.DashboardData.loadSales();
   window.DashboardData.loadCustomers().then(function() {
-    window._customersReady = true;
+    window._customersReady = true; window._customersAt = Date.now();
     if (window._custTabOpen) renderCustomers();
     if (typeof window.refreshCustIfOpen === 'function') window.refreshCustIfOpen();
   }).catch(function() { window._customersReady = false; });
@@ -1131,7 +1131,7 @@ let _hiddenAt = null;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     _hiddenAt = Date.now();
-  } else if (_hiddenAt && Date.now() - _hiddenAt > 60 * 1000) {
+  } else if (_hiddenAt && Date.now() - _hiddenAt > 5 * 60 * 1000) {
     _hiddenAt = null;
     if (typeof _refreshCurrentScreen === 'function') _refreshCurrentScreen();
   }
