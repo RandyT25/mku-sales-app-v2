@@ -824,12 +824,18 @@ async function _startOver(btn) {
 // anyone with the URL, completely bypassing the app's PIN login.
 const _fjTodayDay = (new Date()).getDate();
 
+// Parsed rows per filename: the "today" file is usually the same file the
+// div loader already fetched+parsed, so reuse it instead of a second
+// download + XLSX parse. (Rows are read-only everywhere, safe to share.)
+const _fjRowCache = {};
 async function _loadFJExcel(filename, varName) {
   try {
-    const buf = await window.DashboardData.loadFJExcel(filename);
-    const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    window[varName] = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    if (!_fjRowCache[filename]) {
+      const buf = await window.DashboardData.loadFJExcel(filename);
+      const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
+      _fjRowCache[filename] = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+    }
+    window[varName] = _fjRowCache[filename];
     window._fjNameMap = null;
   } catch(e) { console.warn('FJ load failed:', varName, e.message || e); window[varName] = []; }
 }
@@ -895,28 +901,25 @@ async function _loadFJDiv(prefix, varName) {
 
 function _loadFJAll() {
   return new Promise(function(resolve) {
-    _loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+    (window.XLSX ? function(ok) { ok(); } : function(ok, fail) {
+      _loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', ok, fail);
+    })(
       function() {
-        Promise.all([
-          _loadFJDiv('MKU', 'FJ_MKU'),
-          _loadFJDiv('MKS', 'FJ_MKS'),
-          _fjFileList().then(async function(list) {
-            if (!list || list.includes('MKU ' + _fjTodayDay + '.xlsx')) {
-              await _loadFJExcel('MKU ' + _fjTodayDay + '.xlsx', 'FJ_MKU_TODAY');
-              if (_fjIsStale(window.FJ_MKU_TODAY || [])) window.FJ_MKU_TODAY = [];
-            } else {
-              window.FJ_MKU_TODAY = [];
-            }
-          }),
-          _fjFileList().then(async function(list) {
-            if (!list || list.includes('MKS ' + _fjTodayDay + '.xlsx')) {
-              await _loadFJExcel('MKS ' + _fjTodayDay + '.xlsx', 'FJ_MKS_TODAY');
-              if (_fjIsStale(window.FJ_MKS_TODAY || [])) window.FJ_MKS_TODAY = [];
-            } else {
-              window.FJ_MKS_TODAY = [];
-            }
-          })
-        ]).then(function() {
+        // Sequential, not Promise.all: parsing 4 workbooks at once spiked
+        // memory on low-end phones. Today files hit _fjRowCache after the div loads.
+        (async function() {
+          const list = await _fjFileList();
+          const today = async (div) => {
+            const f = div + ' ' + _fjTodayDay + '.xlsx';
+            if (list && !list.includes(f)) { window['FJ_' + div + '_TODAY'] = []; return; }
+            await _loadFJExcel(f, 'FJ_' + div + '_TODAY');
+            if (_fjIsStale(window['FJ_' + div + '_TODAY'] || [])) window['FJ_' + div + '_TODAY'] = [];
+          };
+          await _loadFJDiv('MKU', 'FJ_MKU');
+          await _loadFJDiv('MKS', 'FJ_MKS');
+          await today('MKU');
+          await today('MKS');
+        })().catch(function(e) { console.warn('FJ load failed', e); }).then(function() {
           if (window._currentRep && typeof renderTarget === 'function') {
             renderTarget();
           }
@@ -940,7 +943,9 @@ async function _loadAllData() {
     if (window._custTabOpen) renderCustomers();
     if (typeof window.refreshCustIfOpen === 'function') window.refreshCustIfOpen();
   }).catch(function() { window._customersReady = false; });
-  _loadFJAll();
+  // Defer the SheetJS download + Excel parsing until the app has booted and
+  // the main thread is idle, so it doesn't compete with first render.
+  (window.requestIdleCallback || setTimeout)(_loadFJAll, { timeout: 3000 });
 }
 window._loadAllData = _loadAllData;
 
