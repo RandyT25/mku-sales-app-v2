@@ -55,15 +55,15 @@ var TOOLKIT = {
     },
     {
       id: 4,
-      product: "Pardoo Wagyu Australia",
+      product: "Australian Wagyu",
       category: { en: "Wagyu", id: "Wagyu" },
       tagline: {
         en: "Australian Wagyu MS 4–9+ — premium marbling, consistent supply",
         id: "Wagyu Australia MS 4–9+ — marbling premium, supply konsisten"
       },
       pitch: {
-        en: "Pardoo Wagyu from the Pilbara region uses F2–F4 crossbreeding for strong marbling at MS 4–9+. More beefy than Japanese A5, easier to cook, better suited for hotel and restaurant menus that need both quality and consistency.",
-        id: "Pardoo Wagyu dari wilayah Pilbara menggunakan crossbreeding F2–F4 untuk marbling yang kuat di MS 4–9+. Lebih 'beefy' dari A5 Jepang, lebih mudah dimasak, lebih cocok untuk menu hotel dan restoran yang butuh kualitas sekaligus konsistensi."
+        en: "Australian Wagyu uses F2–F4 crossbreeding for strong marbling at MS 4–9+. More beefy than Japanese A5, easier to cook, better suited for hotel and restaurant menus that need both quality and consistency.",
+        id: "Wagyu Australia menggunakan crossbreeding F2–F4 untuk marbling yang kuat di MS 4–9+. Lebih 'beefy' dari A5 Jepang, lebih mudah dimasak, lebih cocok untuk menu hotel dan restoran yang butuh kualitas sekaligus konsistensi."
       },
       target: {
         en: "Fine dining restaurant, hotel steakhouse, premium steakhouse",
@@ -411,13 +411,13 @@ var TOOLKIT = {
       keypoints: {
         en: [
           "F1 = 50% Wagyu, F2 = 75%, F3 = 87.5%, F4 = 93.75% (Purebred)",
-          "Pardoo uses F2–F4 — strong marbling, MS 4–9+",
+          "Australian Wagyu uses F2–F4 — strong marbling, MS 4–9+",
           "More beefy than Japanese A5 — easier to cook, better for steakhouse menus",
           "Consistent supply — unlike Japanese Wagyu which has seasonal availability"
         ],
         id: [
           "F1 = 50% Wagyu, F2 = 75%, F3 = 87,5%, F4 = 93,75% (Purebred)",
-          "Pardoo menggunakan F2–F4 — marbling kuat, MS 4–9+",
+          "Wagyu Australia menggunakan F2–F4 — marbling kuat, MS 4–9+",
           "Lebih 'beefy' dari A5 Jepang — lebih mudah dimasak, lebih baik untuk menu steakhouse",
           "Supply konsisten — berbeda dengan Wagyu Jepang yang ketersediaannya musiman"
         ]
@@ -737,8 +737,8 @@ var TOOLKIT = {
         {
           heading: { en: "Blood Level (F1–F4)", id: "Level Darah (F1–F4)" },
           content: {
-            en: "F1 (50% Wagyu) — MS 3–6, entry level\nF2 (75% Wagyu) — MS 5–7, stronger marbling\nF3 (87.5% Wagyu) — MS 6–9, high marbling\nF4 (93.75% Wagyu) — MS 7–9+, near full-blood character, considered Purebred in Australia\n\nPardoo Wagyu uses F2–F4 for consistent MS 4–9+.",
-            id: "F1 (50% Wagyu) — MS 3–6, level dasar\nF2 (75% Wagyu) — MS 5–7, marbling lebih kuat\nF3 (87,5% Wagyu) — MS 6–9, marbling tinggi\nF4 (93,75% Wagyu) — MS 7–9+, karakter hampir full-blood, dianggap Purebred di Australia\n\nPardoo Wagyu menggunakan F2–F4 untuk MS konsisten 4–9+."
+            en: "F1 (50% Wagyu) — MS 3–6, entry level\nF2 (75% Wagyu) — MS 5–7, stronger marbling\nF3 (87.5% Wagyu) — MS 6–9, high marbling\nF4 (93.75% Wagyu) — MS 7–9+, near full-blood character, considered Purebred in Australia\n\nAustralian Wagyu uses F2–F4 for consistent MS 4–9+.",
+            id: "F1 (50% Wagyu) — MS 3–6, level dasar\nF2 (75% Wagyu) — MS 5–7, marbling lebih kuat\nF3 (87,5% Wagyu) — MS 6–9, marbling tinggi\nF4 (93,75% Wagyu) — MS 7–9+, karakter hampir full-blood, dianggap Purebred di Australia\n\nWagyu Australia menggunakan F2–F4 untuk MS konsisten 4–9+."
           }
         },
         {
@@ -751,8 +751,8 @@ var TOOLKIT = {
         {
           heading: { en: "Sales Script", id: "Script Penjualan" },
           content: {
-            en: "\"Wagyu is different because the fat grows inside the meat, not on the outside. The more Wagyu DNA → the higher the marbling. The higher the marbling → the more tender, richer, and juicier. Pardoo Wagyu is Australian Wagyu with MS 4–9+, suitable for restaurants that need quality and consistency.\"",
-            id: "\"Wagyu berbeda karena lemaknya tumbuh di dalam daging, bukan di luar. Semakin banyak DNA Wagyu → semakin tinggi marbling. Semakin tinggi marbling → semakin empuk, lebih rich, lebih juicy. Pardoo Wagyu adalah Wagyu Australia dengan MS 4–9+, cocok untuk restoran yang butuh kualitas dan konsistensi.\""
+            en: "\"Wagyu is different because the fat grows inside the meat, not on the outside. The more Wagyu DNA → the higher the marbling. The higher the marbling → the more tender, richer, and juicier. Our Australian Wagyu comes with MS 4–9+, suitable for restaurants that need quality and consistency.\"",
+            id: "\"Wagyu berbeda karena lemaknya tumbuh di dalam daging, bukan di luar. Semakin banyak DNA Wagyu → semakin tinggi marbling. Semakin tinggi marbling → semakin empuk, lebih rich, lebih juicy. Wagyu Australia kami hadir dengan MS 4–9+, cocok untuk restoran yang butuh kualitas dan konsistensi.\""
           }
         }
       ]

@@ -22,8 +22,8 @@
 // },
 // {
 //   id: 97,
-//   title: "New Product — Pardoo Wagyu MS 9+",
-//   message: "We now carry Pardoo Wagyu MS 9+ (Luxury grade). Limited stock. Target: fine dining and hotel steakhouse only. See Toolkit > Modules for full product training.",
+//   title: "New Product — Australian Wagyu MS 9+",
+//   message: "We now carry Australian Wagyu MS 9+ (Luxury grade). Limited stock. Target: fine dining and hotel steakhouse only. See Toolkit > Modules for full product training.",
 //   date: "2026-05-01",
 //   category: "Product",
 //   author: "Randy"
