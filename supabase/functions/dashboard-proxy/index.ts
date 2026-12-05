@@ -9,6 +9,7 @@
 // reject the CORS preflight OPTIONS request, which carries no auth header).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { splitCustomers } from './split.js';
 
 const GITHUB_OWNER = 'RandyT25';
 const GITHUB_REPO = 'MKU-MKS-Area-Dashboard';
@@ -136,23 +137,35 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (type === 'jsfile' && JSFILE_ALLOWLIST.has(file)) {
-      const cached = jsfileCache.get(file);
-      if (cached && cached.expires > Date.now()) {
-        return new Response(cached.text, {
-          headers: { ...cors, 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Cache': 'HIT' },
-        });
-      }
-      // These files are served from the repo's GitHub Pages source dir, not
-      // repo root (confirmed via the Contents API: root has no .js files,
-      // docs/ has data_sales.js, data.js, customers.js).
-      const ghResp = await fetchGh(`docs/${file}`, 'application/vnd.github.raw');
-      if (!ghResp.ok) return fail(502, `upstream ${ghResp.status}`);
+    // Cached upstream text of a docs/ file, or the failing GitHub status.
+    // These files are served from the repo's GitHub Pages source dir, not
+    // repo root (confirmed via the Contents API: root has no .js files,
+    // docs/ has data_sales.js, data.js, customers.js).
+    const loadDoc = async (name: string): Promise<{ text: string; hit: boolean } | number> => {
+      const cached = jsfileCache.get(name);
+      if (cached && cached.expires > Date.now()) return { text: cached.text, hit: true };
+      const ghResp = await fetchGh(`docs/${name}`, 'application/vnd.github.raw');
+      if (!ghResp.ok) return ghResp.status;
       const text = await ghResp.text();
-      jsfileCache.set(file, { text, expires: Date.now() + JSFILE_CACHE_TTL_MS });
-      return new Response(text, {
-        headers: { ...cors, 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Cache': 'MISS' },
+      jsfileCache.set(name, { text, expires: Date.now() + JSFILE_CACHE_TTL_MS });
+      return { text, hit: false };
+    };
+    const send = (body: string, contentType: string, hit: boolean) =>
+      new Response(body, {
+        headers: { ...cors, 'Content-Type': contentType, 'Cache-Control': 'no-store', 'X-Cache': hit ? 'HIT' : 'MISS' },
       });
+
+    if (type === 'jsfile' && JSFILE_ALLOWLIST.has(file)) {
+      const doc = await loadDoc(file);
+      if (typeof doc === 'number') return fail(502, `upstream ${doc}`);
+      return send(doc.text, 'application/javascript; charset=utf-8', doc.hit);
+    }
+
+    const part = url.searchParams.get('part');
+    if (type === 'customers' && (part === 'core' || part === 'products')) {
+      const doc = await loadDoc('customers.js');
+      if (typeof doc === 'number') return fail(502, `upstream ${doc}`);
+      return send(JSON.stringify(splitCustomers(doc.text)[part]), 'application/json; charset=utf-8', doc.hit);
     }
 
     if (type !== 'fj' || !FJ_FILE_RE.test(file)) return fail(400, 'invalid type/file');

@@ -261,6 +261,13 @@ function render() {
     if (S.rows === null) load(); else waitForGlobal('CUSTOMERS').then(render);
     return;
   }
+  if (!CUSTOMERS.hasProducts) { // without history every customer would look like "never bought"
+    host.innerHTML = '<div class="sm-wrap"><div class="cust-loading"><div class="cust-loading-spinner"></div><div class="cust-loading-txt">Loading purchase history…</div></div></div>';
+    window.DashboardData.loadCustomerProducts().then(render).catch(() => {
+      host.innerHTML = '<div class="sm-wrap"><div class="cust-empty">Couldn\'t load purchase history — check connection</div><button class="sm-secondary" onclick="Balian.render()">Retry</button></div>';
+    });
+    return;
+  }
   host.innerHTML = S.edit ? formHtml() : isReport() ? reportHtml() : repHtml();
 }
 
