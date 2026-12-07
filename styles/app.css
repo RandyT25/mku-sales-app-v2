@@ -656,6 +656,7 @@ input { font-family: var(--sans); }
   scrollbar-width: none; position: sticky; top: 0; z-index: 21;
 }
 .stock-filters::-webkit-scrollbar { display: none; }
+.stock-cat { max-width: 42%; padding: 0 8px; font-size: .8rem; font-weight: 600; color: var(--txt); background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--r-sm); }
 .sf {
   flex-shrink: 0; padding: 5px 12px; border-radius: var(--r-pill);
   border: 1.5px solid var(--border); background: var(--surface);
@@ -835,7 +836,9 @@ input { font-family: var(--sans); }
 .stock-search-bar {
   background: var(--surface); border-bottom: 1px solid var(--border);
   padding: 10px 14px; position: sticky; top: 0; z-index: 22;
+  display: flex; gap: 8px;
 }
+.stock-search-bar .pl-search-wrap { flex: 1; min-width: 0; }
 
 
 
