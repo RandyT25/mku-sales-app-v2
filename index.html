@@ -814,7 +814,7 @@ function _retryDataLoad(btn) {
 
 async function _startOver(btn) {
   try {
-    const mod = await import('./lib/auth.js');
+    const mod = await import('./lib/auth.js?v=' + _cacheBust);
     await mod.logout();
   } catch (e) { console.warn('_startOver: signOut failed', e); }
   location.reload();
@@ -968,8 +968,8 @@ window._loadAllData = _loadAllData;
 // a minor, acceptable cost for reusing one single source of truth for
 // "is this session actually still valid" instead of a second, shallower check.
 Promise.all([
-  import('./lib/auth.js'),
-  import('./lib/dashboard-data.js'),
+  import('./lib/auth.js?v=' + _cacheBust),
+  import('./lib/dashboard-data.js?v=' + _cacheBust),
 ]).then(function(mods) {
   return mods[0].restoreSession();
 }).then(function(repRow) {
