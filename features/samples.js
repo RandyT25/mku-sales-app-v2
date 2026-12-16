@@ -50,6 +50,16 @@ function cardHtml(r) {
     ${acts ? `<div class="smp-acts">${acts}</div>` : ''}</div>`;
 }
 
+// Where samples went, read from the sales feed (lines with "Sample" in the name).
+function givenHtml() {
+  if (!hasHistory()) return HISTORY_LOADING;
+  const last = c => Math.max(...c.samples.map(p => monthIdx(p.month)));
+  const list = getRepCustomerList().filter(c => c.samples?.length).sort((a, b) => last(b) - last(a) || a.name.localeCompare(b.name));
+  return `<div class="sm-sec">Customers given samples (${list.length})</div><div class="sm-list">${list.map(c =>
+    `<div class="sm-row sm-row-static"><span class="sm-row-main"><b>${escHtml(c.name)}</b><small>${escHtml(c.sales)} · ${escHtml(c.area || '')}</small>${[...c.samples].sort((a, b) => monthIdx(b.month) - monthIdx(a.month)).map(p =>
+      `<small>${escHtml(MONTH_SHORT[p.month] || p.month)} · ${escHtml(p.name)} × ${p.qty}</small>`).join('')}</span></div>`).join('') || '<div class="cust-empty">No samples recorded</div>'}</div>`;
+}
+
 function render() {
   const host = $('intel-list'); if (!host) return;
   if (!S.loaded) {
@@ -58,15 +68,21 @@ function render() {
     return;
   }
   if (S.error) { host.innerHTML = `<div class="cust-empty">${escHtml(S.error)}</div>`; return; }
+  const chip = (k, v, label, cur) => `<button class="intel-view-tab${cur === v ? ' active' : ''}" onclick="Samples.set('${k}','${v}')">${label}</button>`;
+  const statusTabs = () => `<div class="intel-view-tabs sm-mode">${chip('status', 'open', 'Open', S.status)}${chip('status', 'closed', 'Closed', S.status)}${chip('status', 'given', 'Given', S.status)}</div>`;
+  if (S.status === 'given') {
+    host.innerHTML = `<div class="sm-wrap">${statusTabs()}<div id="smp-given"></div></div>`;
+    withHistory($('smp-given'), () => { const el = $('smp-given'); if (el) el.innerHTML = givenHtml(); });
+    return;
+  }
   if (!seeAll()) S.scope = 'mine'; else if (!S.scope) S.scope = 'all';
   const t = today(), mine = r => r.rep_id === currentRep?.repId;
   const scoped = S.rows.filter(r => S.scope === 'all' || mine(r));
   const list = sortSamples(scoped.filter(r => S.status === 'open' ? OPEN.includes(r.status) : !OPEN.includes(r.status)), t);
   const sugg = unlinkedNeedsSample(S.facts, S.rows).filter(f => f.rep_id === currentRep?.repId); // RLS: a rep can only insert as themselves
-  const chip = (k, v, label, cur) => `<button class="intel-view-tab${cur === v ? ' active' : ''}" onclick="Samples.set('${k}','${v}')">${label}</button>`;
   host.innerHTML = `<div class="sm-wrap">
     ${seeAll() ? `<div class="intel-view-tabs sm-mode">${chip('scope', 'mine', 'Mine', S.scope)}${chip('scope', 'all', 'All reps', S.scope)}</div>` : ''}
-    <div class="intel-view-tabs sm-mode">${chip('status', 'open', 'Open', S.status)}${chip('status', 'closed', 'Closed', S.status)}</div>
+    ${statusTabs()}
     ${sugg.length && S.status === 'open' ? `<div class="sm-sec">From Slow-Moving — customers who need a sample</div><div class="sm-list">${sugg.map(f =>
       `<div class="sm-row sm-row-static"><span class="sm-row-main"><b>${escHtml(f.product_name)}</b><small>${escHtml(f.customer_name)}${f.sample_requirements ? ' · ' + escHtml(f.sample_requirements) : ''}</small></span>
        <button class="smp-btn pri" onclick="Samples.adopt('${f.item_id}')">Add</button></div>`).join('')}</div>` : ''}
