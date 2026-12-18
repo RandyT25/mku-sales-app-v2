@@ -30,7 +30,7 @@ const REPS = [
   { name: 'Picrom',         area: 'UBUD' },
   { name: 'I Made Luih',    area: 'DENPASAR - SANUR' },
   { name: 'Juni',           area: 'KUTA SEL - ULUWATU' },
-  { name: 'Ronald',         area: 'KUTA - HOTEL' },
+  { name: 'Dona',           area: 'KUTA - HOTEL' },
   { name: 'Dewi',           area: 'KUTA SEL - NUSA DUA' },
   { name: 'Sujana',         area: 'SEMINYAK' },
   { name: 'Wahyu',          area: 'KUTA - LEGIAN / INDUSTRI' },
