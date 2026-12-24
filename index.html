@@ -831,12 +831,30 @@ const _fjTodayDay = (new Date()).getDate();
 // div loader already fetched+parsed, so reuse it instead of a second
 // download + XLSX parse. (Rows are read-only everywhere, safe to share.)
 const _fjRowCache = {};
+// The warehouse exports two layouts. .xlsx has its header on row 1. The old
+// .xls has title rows above the header, other column names, text dates, and
+// marks out-of-stock lines KOSONG. Returns both in the .xlsx shape.
+const _FJ_OLD_COLS = { 'Nama Customer': 'Nama Cust', 'Nama Barang': 'Nama Brg', 'SO(Kg)': 'Qty SO', 'Sat Std': 'Satuan', 'BS(Pcs)': 'Qty BS', 'KETERANGAN': 'KET' };
+function _fjSheetRows(ws) {
+  const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  const head = grid.findIndex(r => r.includes('No. SO'));
+  if (head < 0 || !grid[head].includes('KETERANGAN')) return XLSX.utils.sheet_to_json(ws, { defval: '' });
+  const keys = grid[head].map(k => _FJ_OLD_COLS[k] || k);
+  return grid.slice(head + 1).map(cells => {
+    const row = Object.fromEntries(keys.map((k, i) => [k, cells[i] ?? '']));
+    const d = String(row['Tgl. Kirim']).match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+    if (d) row['Tgl. Kirim'] = new Date(+d[3], d[2] - 1, +d[1]);
+    const ket = String(row.KET).trim().toUpperCase();
+    row.KET = ket === 'KOSONG' ? 'UNFULFILLED' : ket.replace('FULLFILED', 'FULFILLED');
+    return row;
+  });
+}
 async function _loadFJExcel(filename, varName) {
   try {
     if (!_fjRowCache[filename]) {
       const buf = await window.DashboardData.loadFJExcel(filename);
       const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
-      _fjRowCache[filename] = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      _fjRowCache[filename] = _fjSheetRows(wb.Sheets[wb.SheetNames[0]]);
     }
     window[varName] = _fjRowCache[filename];
     window._fjNameMap = null;
@@ -879,27 +897,30 @@ function _fjFileList() {
   return _fjListPromise;
 }
 
+// Loads the delivery file for one day of the month, in either format, into
+// window[varName]. Filenames recycle monthly (no month/year in the name), so a
+// same-named file can still hold last month's data: only a fresh one counts.
+async function _loadFJDay(prefix, day, varName) {
+  const list = await _fjFileList();
+  for (const ext of ['.xlsx', '.xls']) {
+    const file = prefix + ' ' + day + ext;
+    if (list && !list.includes(file)) continue; // known not to exist yet — skip
+    await _loadFJExcel(file, varName);
+    if (!_fjIsStale(window[varName] || [])) return true;
+  }
+  window[varName] = [];
+  return false;
+}
+
 // Try days +1, +2, +3, +4 — handles weekends/holidays where the next file
 // might skip a day (e.g. no Sunday deliveries, so Monday file is uploaded instead).
-// A candidate file is only accepted if its embedded dates are actually fresh —
-// filenames recycle monthly (no month/year in the name), so a same-named file
-// can still hold last month's stale data until the warehouse re-uploads it.
 // Falls back to today's file if none of +1..+4 are fresh.
 async function _loadFJDiv(prefix, varName) {
-  const list = await _fjFileList();
   for (let i = 1; i <= 4; i++) {
     const d = new Date(); d.setDate(d.getDate() + i);
-    const day = d.getDate();
-    if (list && !list.includes(prefix + ' ' + day + '.xlsx')) continue; // known not to exist yet — skip
-    await _loadFJExcel(prefix + ' ' + day + '.xlsx', varName);
-    if ((window[varName] || []).length && !_fjIsStale(window[varName])) return;
+    if (await _loadFJDay(prefix, d.getDate(), varName)) return;
   }
-  const todayFile = prefix + ' ' + _fjTodayDay + '.xlsx';
-  if (list && !list.includes(todayFile)) { window[varName] = window[varName] || []; return; } // known not to exist yet — skip
-  await _loadFJExcel(todayFile, varName);
-  if ((window[varName] || []).length && _fjIsStale(window[varName])) {
-    window[varName] = [];
-  }
+  await _loadFJDay(prefix, _fjTodayDay, varName);
 }
 
 function _loadFJAll() {
@@ -911,17 +932,10 @@ function _loadFJAll() {
         // Sequential, not Promise.all: parsing 4 workbooks at once spiked
         // memory on low-end phones. Today files hit _fjRowCache after the div loads.
         (async function() {
-          const list = await _fjFileList();
-          const today = async (div) => {
-            const f = div + ' ' + _fjTodayDay + '.xlsx';
-            if (list && !list.includes(f)) { window['FJ_' + div + '_TODAY'] = []; return; }
-            await _loadFJExcel(f, 'FJ_' + div + '_TODAY');
-            if (_fjIsStale(window['FJ_' + div + '_TODAY'] || [])) window['FJ_' + div + '_TODAY'] = [];
-          };
           await _loadFJDiv('MKU', 'FJ_MKU');
           await _loadFJDiv('MKS', 'FJ_MKS');
-          await today('MKU');
-          await today('MKS');
+          await _loadFJDay('MKU', _fjTodayDay, 'FJ_MKU_TODAY');
+          await _loadFJDay('MKS', _fjTodayDay, 'FJ_MKS_TODAY');
         })().catch(function(e) { console.warn('FJ load failed', e); }).then(function() {
           if (window._currentRep && typeof renderTarget === 'function') {
             renderTarget();

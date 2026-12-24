@@ -35,7 +35,7 @@ const JSFILE_ALLOWLIST = new Set(['data_sales.js', 'data.js', 'customers.js']);
 // filenames contain a space, e.g. "MKU 25.xlsx" -> "MKU%2025.xlsx" on the
 // wire); url.searchParams.get below already undoes that one layer of
 // encoding, so `file` here holds a real space character, not "%20" text.
-const FJ_FILE_RE = /^(MKU|MKS) \d{1,2}\.xlsx$/;
+const FJ_FILE_RE = /^(MKU|MKS) \d{1,2}\.xlsx?$/;
 
 // jsfile responses (data_sales.js/data.js/customers.js) are the slow part
 // of every login/refresh — each one is a real round trip to GitHub's API
