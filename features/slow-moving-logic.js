@@ -20,7 +20,7 @@ export const FIELD_DEFS = {
   target_purchase_date:     { label: 'Target purchase date',        type: 'date' },
   sample_requirements:      { label: 'Sample requirements',         type: 'text' },
   followup_required:        { label: 'Follow-up required',          type: 'bool' },
-  target_price:             { label: 'Target price (Rp)',           type: 'number' },
+  target_price:             { label: 'Target price (Rp)',           type: 'rupiah' },
   explanation:              { label: 'Explanation (optional)',      type: 'text' },
   requested_packaging:      { label: 'Requested packaging size',    type: 'text' },
   competitor_brand:         { label: 'Competitor brand',            type: 'text' },
@@ -62,6 +62,7 @@ export function normalizeValue(type, raw) {
   if (type === 'bool') return !!raw;
   const s = String(raw ?? '').trim();
   if (s === '') return null;
+  if (type === 'rupiah') return Number(s.replace(/,\d{1,2}$/, '').replace(/\D/g, '')) || null;
   if (type === 'number') {
     const n = Number(s.replace(/,/g, '.'));
     return Number.isFinite(n) && n >= 0 ? n : null;

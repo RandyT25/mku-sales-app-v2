@@ -17,6 +17,8 @@ assert.deepStrictEqual(line('MKS175', 1, true), ['Pcs', 224775, 224775]);
 assert.deepStrictEqual(line('MKS203', 1), ['Crate', 180000, 180000]);
 assert.deepStrictEqual(line('MKS190', 1), ['Carton', 825840, 825840]);
 assert.deepStrictEqual(line('MKS190', 1, true), ['Pcs', 137640, 137640]);
+assert.deepStrictEqual(line('MKS214', 1), ['Carton', 15000000, 15000000]);
+assert.deepStrictEqual(line('MKS215', 1, true), ['Kg', 31250, 31250]);
 console.log('ok');
 // Every product must have a price, and every carton price must add up.
 for (const p of P) {

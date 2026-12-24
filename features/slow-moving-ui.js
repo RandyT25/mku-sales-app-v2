@@ -95,9 +95,10 @@ function fieldHtml(it, name) {
   if (def.type === 'bool') {
     return `<label class="sm-check"><input type="checkbox" ${v ? 'checked' : ''} onchange="SM.onField('${it.key}','${name}',this.checked,'bool')"> ${escHtml(def.label)}</label>`;
   }
-  const t = def.type === 'number' ? 'number" inputmode="decimal" min="0" step="any' : def.type === 'date' ? 'date' : 'text';
+  const rp = def.type === 'rupiah';
+  const t = rp ? 'text" inputmode="numeric' : def.type === 'number' ? 'number" inputmode="decimal" min="0" step="any' : def.type === 'date' ? 'date' : 'text';
   return `<label class="sm-field" for="${id}"><span>${escHtml(def.label)}</span>
-    <input id="${id}" class="sm-input" type="${t}" value="${escHtml(v ?? '')}" oninput="SM.onField('${it.key}','${name}',this.value,'${def.type}')"></label>`;
+    <input id="${id}" class="sm-input" type="${t}" value="${rp ? (v ? fmt(v) : '') : escHtml(v ?? '')}" oninput="${rp ? 'onRpInput(this);' : ''}SM.onField('${it.key}','${name}',this.value,'${def.type}')"></label>`;
 }
 
 function cardHtml(it) {

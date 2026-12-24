@@ -118,9 +118,10 @@ function noteStatus() {
 function fieldHtml(name) {
   const def = FIELD_DEFS[name], v = S.edit.details[name];
   if (def.type === 'bool') return `<label class="sm-check"><input type="checkbox" ${v ? 'checked' : ''} onchange="Balian.field('${name}',this.checked)"> ${escHtml(def.label)}</label>`;
-  const t = def.type === 'number' ? 'number" inputmode="decimal" min="0" step="any' : def.type === 'date' ? 'date' : 'text';
+  const rp = def.type === 'rupiah';
+  const t = rp ? 'text" inputmode="numeric' : def.type === 'number' ? 'number" inputmode="decimal" min="0" step="any' : def.type === 'date' ? 'date' : 'text';
   return `<label class="sm-field"><span>${escHtml(def.label)}</span>
-    <input class="sm-input" type="${t}" value="${escHtml(String(v ?? ''))}" oninput="Balian.field('${name}',this.value)"></label>`;
+    <input class="sm-input" type="${t}" value="${rp ? (v ? fmt(v) : '') : escHtml(String(v ?? ''))}" oninput="${rp ? 'onRpInput(this);' : ''}Balian.field('${name}',this.value)"></label>`;
 }
 
 function formHtml() {

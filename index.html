@@ -114,14 +114,14 @@
     <div class="screen" id="screen-order">
       <div class="order-meta-bar">
         <div class="order-cust-row">
-          <input class="order-cust-inp" id="order-cust" placeholder="Customer / outlet name…" autocomplete="off" oninput="onOrderCustInput(this.value)" onfocus="onOrderCustInput(this.value)">
+          <input class="order-cust-inp" id="order-cust" placeholder="Customer / outlet name…" autocomplete="off" oninput="onOrderCustInput(this.value);saveOrder()" onfocus="onOrderCustInput(this.value)">
           <button class="order-drafts-btn" onclick="openDraftsList()" title="Saved drafts">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6l2 2h8v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
             <span id="order-drafts-count" class="order-drafts-count hidden">0</span>
           </button>
           <div class="order-cust-dropdown hidden" id="order-cust-dropdown"></div>
         </div>
-        <input class="order-cust-inp" id="order-notes" placeholder="Notes (optional)" autocomplete="off">
+        <input class="order-cust-inp" id="order-notes" placeholder="Notes (optional)" autocomplete="off" oninput="saveOrder()">
       </div>
       <div id="order-suggestions" class="order-suggestions hidden"></div>
       <div id="order-body"></div>
@@ -293,7 +293,7 @@
           <button class="intel-view-tab" data-view="deals" onclick="switchIntelView('deals',this)">Deals</button>
           <button class="intel-view-tab hidden" id="intel-tab-slow" onclick="switchIntelView('slow',this)">Slow-Moving</button>
           <button class="intel-view-tab hidden" id="intel-tab-balian" data-view="balian" onclick="switchIntelView('balian',this)">Balian</button>
-          <button class="of-draft hidden" id="export-intel-btn" style="width:32px;height:32px;padding:7px" onclick="exportIntelXlsx()" title="Export to Excel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></button>
+          <button class="of-draft hidden" id="export-intel-btn" onclick="exportIntelXlsx()" title="Export to Excel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></button>
         </div>
       </div>
       <div id="intel-list"></div>
@@ -340,7 +340,7 @@
       </div>
       <div class="pm-det full">
         <div class="pm-det-label">Price *</div>
-        <input class="order-cust-inp" id="intel-price" type="number" inputmode="decimal" placeholder="e.g. 49000" autocomplete="off">
+        <input class="order-cust-inp" id="intel-price" type="text" inputmode="numeric" maxlength="20" oninput="onRpInput(this)" placeholder="e.g. Rp 49.000" autocomplete="off">
       </div>
       <div class="pm-det full">
         <div class="pm-det-label">Unit *</div>
@@ -387,7 +387,7 @@
       </div>
       <div class="pm-det full">
         <div class="pm-det-label">Agreed Price</div>
-        <input class="order-cust-inp" id="deal-price" type="number" inputmode="decimal" placeholder="Optional" autocomplete="off">
+        <input class="order-cust-inp" id="deal-price" type="text" inputmode="numeric" maxlength="20" oninput="onRpInput(this)" placeholder="Optional" autocomplete="off">
       </div>
       <div class="pm-det full">
         <div class="pm-det-label">Reason / Notes</div>
@@ -897,13 +897,16 @@ function _fjFileList() {
 // Loads the delivery file for one day of the month, in either format, into
 // window[varName]. Filenames recycle monthly (no month/year in the name), so a
 // same-named file can still hold last month's data: only a fresh one counts.
+// The day may be written with or without a leading zero ("MKU 9" / "MKU 09").
 async function _loadFJDay(prefix, day, varName) {
   const list = await _fjFileList();
-  for (const ext of ['.xlsx', '.xls']) {
-    const file = prefix + ' ' + day + ext;
-    if (list && !list.includes(file)) continue; // known not to exist yet — skip
-    await _loadFJExcel(file, varName);
-    if (!_fjIsStale(window[varName] || [])) return true;
+  for (const d of new Set([String(day), String(day).padStart(2, '0')])) {
+    for (const ext of ['.xlsx', '.xls']) {
+      const file = prefix + ' ' + d + ext;
+      if (list && !list.includes(file)) continue; // known not to exist yet — skip
+      await _loadFJExcel(file, varName);
+      if (!_fjIsStale(window[varName] || [])) return true;
+    }
   }
   window[varName] = [];
   return false;

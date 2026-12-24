@@ -42,6 +42,7 @@ test('normalizeValue: empty → null, numbers validated, bool coerced', () => {
   assert.equal(normalizeValue('number', '-3'), null);
   assert.equal(normalizeValue('number', 'abc'), null);
   assert.equal(normalizeValue('bool', 1), true);
+  assert.equal(normalizeValue('rupiah', 'Rp 15.400'), 15400);
 });
 
 test('optionOf and summarize', () => {
