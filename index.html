@@ -825,7 +825,7 @@ async function _startOver(btn) {
 // instead of fetching the MKU-MKS-Area-Dashboard repo directly — that repo
 // held real customer/revenue/delivery data and was previously reachable by
 // anyone with the URL, completely bypassing the app's PIN login.
-const _fjTodayDay = (new Date()).getDate();
+let _fjTodayDay = (new Date()).getDate();
 
 // Parsed rows per filename: the "today" file is usually the same file the
 // div loader already fetched+parsed, so reuse it instead of a second
@@ -922,6 +922,18 @@ async function _loadFJDiv(prefix, varName) {
   }
   await _loadFJDay(prefix, _fjTodayDay, varName);
 }
+
+// Delivery files are cached for the life of the page. Refresh drops the cache so
+// a new upload (or a new day, on a tab left open) shows without a full reload.
+let _fjLoadedAt = Date.now();
+window._reloadFJ = function(force) {
+  if (!force && Date.now() - _fjLoadedAt < 600e3) return Promise.resolve();
+  _fjLoadedAt = Date.now();
+  _fjTodayDay = (new Date()).getDate();
+  _fjListPromise = null;
+  for (const k in _fjRowCache) delete _fjRowCache[k];
+  return _loadFJAll();
+};
 
 function _loadFJAll() {
   return new Promise(function(resolve) {
