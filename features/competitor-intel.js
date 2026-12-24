@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase-client.js';
+import { signPhotos } from '../lib/photo-url.js';
 
 export async function fetchLogs() {
   const { data, error } = await supabase
@@ -6,7 +7,9 @@ export async function fetchLogs() {
     .select('id, competitor_name, product, category, price, unit, customer_name, notes, photo_url, created_at, rep_id, reps(name)')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return data;
+  // photo_src is for display only; photo_url stays the value stored in the database.
+  const signed = await signPhotos(supabase, 'intel-photos', data.map(r => r.photo_url));
+  return data.map(r => ({ ...r, photo_src: signed.get(r.photo_url) || null }));
 }
 
 export async function createLog(entry) {

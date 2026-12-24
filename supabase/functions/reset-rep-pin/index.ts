@@ -58,10 +58,11 @@ Deno.serve(async (req) => {
 
     const { data: callerRep, error: callerErr } = await callerClient
       .from('reps')
-      .select('id, active, is_manager, is_super_admin')
+      .select('id, active, must_change_pin, is_manager, is_super_admin')
       .eq('auth_user_id', user.id)
       .single();
     if (callerErr || !callerRep || !callerRep.active) return fail(403, 'not an active rep');
+    if (callerRep.must_change_pin) return fail(403, 'PIN change required');
     if (!callerRep.is_manager && !callerRep.is_super_admin) return fail(403, 'not authorized to reset PINs');
 
     // 2. Resolve the target rep.

@@ -96,10 +96,11 @@ Deno.serve(async (req) => {
 
     const { data: repRow, error: repErr } = await supabase
       .from('reps')
-      .select('id, active')
+      .select('id, active, must_change_pin')
       .eq('auth_user_id', user.id)
       .single();
     if (repErr || !repRow || !repRow.active) return fail(403, 'not an active rep');
+    if (repRow.must_change_pin) return fail(403, 'PIN change required');
 
     // 2. Resolve which upstream file was requested — strict allowlist, never
     // pass the raw query param through to GitHub unchecked.
