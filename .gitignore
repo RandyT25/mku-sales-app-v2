@@ -5,3 +5,6 @@ node_modules/
 scripts/seed-reps.local.mjs
 supabase/.temp/
 graphify-out/
+
+# Internal build notes: this repo and its Pages site are public.
+v2-brain.md
