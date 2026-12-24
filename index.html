@@ -105,6 +105,7 @@
           <button class="pl-divtab active" onclick="switchDiv('MKU', this)">MKU <span id="mku-count"></span></button>
           <button class="pl-divtab mks" onclick="switchDiv('MKS', this)">MKS <span id="mks-count"></span></button>
         </div>
+        <a class="pl-pdf" id="pl-pdf" href="MKU Price List.pdf" download>Download MKU price list (PDF)</a>
         <div class="pl-cats" id="pl-cats"></div>
       </div>
       <div class="pl-list" id="pl-list"></div>
@@ -387,10 +388,6 @@
       <div class="pm-det full">
         <div class="pm-det-label">Agreed Price</div>
         <input class="order-cust-inp" id="deal-price" type="number" inputmode="decimal" placeholder="Optional" autocomplete="off">
-      </div>
-      <div class="pm-det full">
-        <div class="pm-det-label">Discount / Deal Terms</div>
-        <input class="order-cust-inp" id="deal-discount" placeholder="Optional" autocomplete="off">
       </div>
       <div class="pm-det full">
         <div class="pm-det-label">Reason / Notes</div>

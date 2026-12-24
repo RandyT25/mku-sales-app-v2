@@ -176,8 +176,8 @@ var TOOLKIT = {
         id: "Berapa minimum order quantity (MOQ)?"
       },
       answer: {
-        en: "No strict MOQ for most products — reps can order per carton. Volume discounts apply at 6 cartons (−3%) and 11+ cartons (−5%). Confirm with Cost Control for special pricing.",
-        id: "Tidak ada MOQ ketat untuk sebagian besar produk — sales bisa order per karton. Diskon volume berlaku di 6 karton (−3%) dan 11+ karton (−5%). Konfirmasi dengan Cost Control untuk harga khusus."
+        en: "No strict MOQ for most products — reps can order per carton. Prices follow the pricelist; there are no volume discounts.",
+        id: "Tidak ada MOQ ketat untuk sebagian besar produk — sales bisa order per karton. Harga sesuai pricelist; tidak ada diskon volume."
       }
     },
     {
@@ -311,13 +311,13 @@ var TOOLKIT = {
           "Calculate cost per serving, not cost per pack",
           "Highlight yield — premium products waste less",
           "Offer a trial carton to prove quality",
-          "Volume pricing: 6 cartons gets −3%, 11+ gets −5%"
+          "Price follows the pricelist — no volume discounts",
         ],
         id: [
           "Hitung biaya per sajian, bukan biaya per pack",
           "Tonjolkan yield — produk premium lebih sedikit terbuang",
           "Tawarkan trial satu karton untuk membuktikan kualitas",
-          "Harga volume: 6 karton dapat −3%, 11+ dapat −5%"
+          "Harga sesuai pricelist — tidak ada diskon volume",
         ]
       }
     },
@@ -353,19 +353,19 @@ var TOOLKIT = {
         id: "Customer ingin negosiasi harga di bawah pricelist"
       },
       response: {
-        en: "Hold the pricelist price but offer volume incentives instead. Volume discounts are pre-approved — price cuts are not. Redirect to commitment: if you can commit to X cartons, I can get you a better rate.",
-        id: "Pertahankan harga pricelist tapi tawarkan insentif volume. Diskon volume sudah disetujui — pemotongan harga tidak. Alihkan ke komitmen: jika bisa komit X karton, bisa dapat harga lebih baik."
+        en: "Hold the pricelist price — there are no discounts. Sell the value instead: quality, delivery, stock priority and product support.",
+        id: "Pertahankan harga pricelist — tidak ada diskon. Jual nilai tambahnya: kualitas, pengiriman, prioritas stok, dan dukungan produk."
       },
       keypoints: {
         en: [
-          "Never discount below pricelist without manager approval",
-          "Redirect to volume: 6 cartons = −3%, 11+ = −5%",
+          "Never discount below pricelist",
+          "Talk about quality and consistency, not price",
           "Offer value instead: faster delivery, priority stock, product training",
           "If serious negotiation needed — involve Randy"
         ],
         id: [
-          "Jangan pernah diskon di bawah pricelist tanpa persetujuan manager",
-          "Alihkan ke volume: 6 karton = −3%, 11+ = −5%",
+          "Jangan pernah diskon di bawah pricelist",
+          "Bicarakan kualitas dan konsistensi, bukan harga",
           "Tawarkan nilai tambah: pengiriman lebih cepat, prioritas stok, product training",
           "Jika negosiasi serius diperlukan — libatkan Randy"
         ]
