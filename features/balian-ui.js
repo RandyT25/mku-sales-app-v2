@@ -101,7 +101,7 @@ function repHtml() {
     <div class="sm-title">Balian Monitoring</div>
     <div class="sm-sub">Who among your customers buys Balian water. Deposit and bottle returns are not counted.</div>
     ${S.error ? `<div class="intel-form-error">${escHtml(S.error)}</div>` : ''}
-    <div class="smd-kpis">${kpi(o.total, 'Customers')}${kpi(o.active, 'Active', fmtPct(o.activePct))}${kpi(o.stopped, 'Stopped')}${kpi(o.never, 'Never')}</div>
+    <div class="smd-kpis smd-kpis-4">${kpi(o.total, 'Customers')}${kpi(o.active, 'Active', fmtPct(o.activePct))}${kpi(o.stopped, 'Stopped')}${kpi(o.never, 'Never')}</div>
     <div class="smd-note">${noteStatus()}</div>
     <div class="smd-filters">
       <input class="pl-search sm-search" type="search" placeholder="Search customer…" value="${escHtml(S.q)}" oninput="Balian.search(this.value)" autocomplete="off">

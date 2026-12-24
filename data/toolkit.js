@@ -148,7 +148,7 @@ var TOOLKIT = {
   // ════════════════════════════════════════════
   faq: [
     {
-      id: 1,
+      id: 1, topic: { en: 'Bakery', id: 'Roti & Kue' },
       question: {
         en: "Which flour is best for croissants?",
         id: "Tepung apa yang paling bagus untuk croissant?"
@@ -159,7 +159,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 2,
+      id: 2, topic: { en: 'Beverage', id: 'Minuman' },
       question: {
         en: "Is Masterista halal certified?",
         id: "Apakah Masterista bersertifikat halal?"
@@ -170,7 +170,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 3,
+      id: 3, topic: { en: 'Ordering', id: 'Pemesanan' },
       question: {
         en: "What is the minimum order quantity (MOQ)?",
         id: "Berapa minimum order quantity (MOQ)?"
@@ -181,7 +181,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 5,
+      id: 5, topic: { en: 'Meat', id: 'Daging' },
       question: {
         en: "What is the shelf life of frozen meat products?",
         id: "Berapa shelf life produk daging beku?"
@@ -192,7 +192,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 6,
+      id: 6, topic: { en: 'Meat', id: 'Daging' },
       question: {
         en: "Can customers order small quantities of Wagyu?",
         id: "Apakah customer bisa order Wagyu dalam jumlah kecil?"
@@ -203,7 +203,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 7,
+      id: 7, topic: { en: 'Dairy', id: 'Susu & Keju' },
       question: {
         en: "Why does Berggold Mozzarella not stretch as long as other brands?",
         id: "Mengapa Berggold Mozzarella tidak stretch sepanjang merek lain?"
@@ -214,7 +214,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 8,
+      id: 8, topic: { en: 'Meat', id: 'Daging' },
       question: {
         en: "What is Wagyu Marbling Score (MS) and what does it mean for pricing?",
         id: "Apa itu Wagyu Marbling Score (MS) dan apa artinya untuk harga?"
@@ -225,7 +225,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 9,
+      id: 9, topic: { en: 'Bakery', id: 'Roti & Kue' },
       question: {
         en: "What is the difference between the Sriboga Ninja Pao and Ninja Cookies flours?",
         id: "Apa perbedaan tepung Sriboga Ninja Pao dan Ninja Cookies?"
@@ -236,7 +236,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 10,
+      id: 10, topic: { en: 'Kitchen', id: 'Dapur' },
       question: {
         en: "How do Japanese condiments like Sushi Vinegar and Mirin Fu save kitchen time?",
         id: "Bagaimana kondimen Jepang seperti Sushi Vinegar dan Mirin Fu menghemat waktu dapur?"
@@ -247,7 +247,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 11,
+      id: 11, topic: { en: 'Dairy', id: 'Susu & Keju' },
       question: {
         en: "Why is Canary butter yellow?",
         id: "Kenapa butter Canary warnanya kuning?"
@@ -258,7 +258,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 12,
+      id: 12, topic: { en: 'Dairy', id: 'Susu & Keju' },
       question: {
         en: "What is the difference between Canary Butter Sheets, Butter Block 25kg, and Clarified Butter?",
         id: "Apa perbedaan Canary Butter Sheets, Butter Block 25kg, dan Clarified Butter?"
@@ -269,7 +269,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 13,
+      id: 13, topic: { en: 'Dairy', id: 'Susu & Keju' },
       question: {
         en: "Are all Emborg products from Denmark?",
         id: "Apakah semua produk Emborg dari Denmark?"
@@ -280,7 +280,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 14,
+      id: 14, topic: { en: 'Chocolate', id: 'Cokelat' },
       question: {
         en: "What's the difference between Parrot Gold and regular Parrot compound chocolate, and what is Nuri?",
         id: "Apa bedanya Parrot Gold dan Parrot compound biasa, dan apa itu Nuri?"
@@ -297,7 +297,7 @@ var TOOLKIT = {
   // ════════════════════════════════════════════
   battlecards: [
     {
-      id: 1,
+      id: 1, topic: { en: 'Price', id: 'Harga' },
       situation: {
         en: "Customer says our price is too expensive",
         id: "Customer bilang harga kita terlalu mahal"
@@ -322,7 +322,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 2,
+      id: 2, topic: { en: 'Switching', id: 'Ganti Supplier' },
       situation: {
         en: "Customer already has a supplier",
         id: "Customer sudah punya supplier"
@@ -347,7 +347,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 3,
+      id: 3, topic: { en: 'Price', id: 'Harga' },
       situation: {
         en: "Customer wants to negotiate price below pricelist",
         id: "Customer ingin negosiasi harga di bawah pricelist"
@@ -372,7 +372,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 4,
+      id: 4, topic: { en: 'Product', id: 'Produk' },
       situation: {
         en: "Chef complains Berggold doesn't stretch enough",
         id: "Chef komplain Berggold kurang stretch"
@@ -399,7 +399,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 5,
+      id: 5, topic: { en: 'Product', id: 'Produk' },
       situation: {
         en: "Customer asks why Australian Wagyu is real Wagyu",
         id: "Customer mempertanyakan apakah Australian Wagyu benar-benar Wagyu asli"
@@ -424,7 +424,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 6,
+      id: 6, topic: { en: 'Switching', id: 'Ganti Supplier' },
       situation: {
         en: "Bakery customer says their current flour is good enough",
         id: "Customer bakery bilang tepung mereka yang sekarang sudah cukup bagus"
@@ -449,7 +449,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 7,
+      id: 7, topic: { en: 'Switching', id: 'Ganti Supplier' },
       situation: {
         en: "Chef/bakery says their current butter is fine and doesn't want to switch",
         id: "Chef/bakery bilang butter mereka sekarang sudah oke dan tidak mau ganti"
@@ -478,7 +478,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 8,
+      id: 8, topic: { en: 'Trial & supply', id: 'Trial & Stok' },
       situation: {
         en: "Customer wants a smaller trial than a full carton before committing to Berggold",
         id: "Customer minta trial lebih kecil dari satu karton penuh sebelum committed ke Berggold"
@@ -503,7 +503,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 9,
+      id: 9, topic: { en: 'Trial & supply', id: 'Trial & Stok' },
       situation: {
         en: "Customer is worried about supply consistency — will Wagyu be available every month?",
         id: "Customer khawatir soal konsistensi supply — apakah Wagyu akan selalu tersedia tiap bulan?"
@@ -528,7 +528,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 10,
+      id: 10, topic: { en: 'Switching', id: 'Ganti Supplier' },
       situation: {
         en: "Kitchen staff resist changing their recipe/formula to a new flour, even if the chef agrees",
         id: "Staf dapur menolak mengubah resep/formula ke tepung baru, walaupun chef sudah setuju"
@@ -553,7 +553,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 11,
+      id: 11, topic: { en: 'Product', id: 'Produk' },
       situation: {
         en: "Customer says matcha is niche/low-demand, not worth the menu space",
         id: "Customer bilang matcha itu niche/permintaan rendah, tidak sepadan dengan ruang di menu"
@@ -578,7 +578,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 12,
+      id: 12, topic: { en: 'Visits', id: 'Kunjungan' },
       situation: {
         en: "Customer seemed positive during the visit but goes quiet afterward — no reply to follow-up",
         id: "Customer terlihat positif saat kunjungan tapi menghilang setelahnya — tidak membalas follow-up"
@@ -603,7 +603,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 13,
+      id: 13, topic: { en: 'Visits', id: 'Kunjungan' },
       situation: {
         en: "Customer says 'send me a proposal and I'll get back to you' instead of deciding now",
         id: "Customer bilang 'kirim proposal aja, nanti saya kabari' padahal belum memutuskan"
@@ -628,7 +628,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 14,
+      id: 14, topic: { en: 'Switching', id: 'Ganti Supplier' },
       situation: {
         en: "Customer says they have no room to try anything new right now — menu/supplier list is already full",
         id: "Customer bilang tidak ada ruang untuk coba hal baru sekarang — menu/daftar supplier sudah penuh"
@@ -653,7 +653,7 @@ var TOOLKIT = {
       }
     },
     {
-      id: 15,
+      id: 15, topic: { en: 'Visits', id: 'Kunjungan' },
       situation: {
         en: "Walking into a cold visit with a brand-new prospect who doesn't know you or the company",
         id: "Masuk ke kunjungan cold ke prospek baru yang belum kenal Anda atau perusahaan"
@@ -685,7 +685,7 @@ var TOOLKIT = {
   modules: [
     {
       id: 1,
-      title: { en: "Berggold Mozzarella — Full Training", id: "Berggold Mozzarella — Pelatihan Lengkap" },
+      title: { en: "Berggold Mozzarella — Product Training", id: "Berggold Mozzarella — Pelatihan Produk" },
       division: "MKU",
       color: "#C8242A",
       icon: "cheese",
@@ -722,7 +722,7 @@ var TOOLKIT = {
     },
     {
       id: 2,
-      title: { en: "Wagyu — Sales Training", id: "Wagyu — Pelatihan Penjualan" },
+      title: { en: "Wagyu — Product Training", id: "Wagyu — Pelatihan Produk" },
       division: "MKS",
       color: "#163C70",
       icon: "cow",
@@ -759,7 +759,7 @@ var TOOLKIT = {
     },
     {
       id: 3,
-      title: { en: "Sriboga Fusion Flour — Full Range", id: "Tepung Sriboga Fusion — Rangkaian Lengkap" },
+      title: { en: "Sriboga Fusion Flour — Product Training", id: "Tepung Sriboga Fusion — Pelatihan Produk" },
       division: "MKS",
       color: "#1A7A45",
       icon: "wheat",
@@ -879,8 +879,8 @@ var TOOLKIT = {
     },
     {
       id: 7,
-      title: { en: "User Development Framework (Bakery Sales)", id: "User Development Framework (Penjualan Bakery)" },
-      division: "MKS",
+      title: { en: "Gold Box User Development — Sales Training", id: "Gold Box User Development — Pelatihan Penjualan" },
+      division: "MKU",
       color: "#7A3A1A",
       icon: "target",
       sections: [
@@ -902,7 +902,7 @@ var TOOLKIT = {
     },
     {
       id: 8,
-      title: { en: "Canary Butter (NZ) — Full Training", id: "Canary Butter (NZ) — Pelatihan Lengkap" },
+      title: { en: "Canary Butter (NZ) — Product Training", id: "Canary Butter (NZ) — Pelatihan Produk" },
       division: "MKS",
       color: "#D4A017",
       icon: "butter",
@@ -953,7 +953,7 @@ var TOOLKIT = {
     },
     {
       id: 9,
-      title: { en: "Emborg — European Dairy Range", id: "Emborg — Rangkaian Dairy Eropa" },
+      title: { en: "Emborg Dairy — Product Training", id: "Emborg Dairy — Pelatihan Produk" },
       division: "MKS",
       color: "#7A2450",
       icon: "cheese",
@@ -1025,7 +1025,7 @@ var TOOLKIT = {
     },
     {
       id: 10,
-      title: { en: "Parrot — Compound Chocolate & Cocoa Range", id: "Parrot — Rangkaian Compound Cokelat & Cocoa" },
+      title: { en: "Parrot Chocolate — Product Training", id: "Parrot Chocolate — Pelatihan Produk" },
       division: "MKS",
       color: "#5C3A21",
       icon: "cheese",

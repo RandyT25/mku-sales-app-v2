@@ -36,15 +36,15 @@ function cardHtml(r) {
   const t = today(), od = isOverdue(r, t), edit = canEdit(r), id = r.id;
   const due = r.followup_due ? `<span class="smp-due${od ? ' od' : ''}">${od ? 'Overdue · ' : isDueToday(r, t) ? 'Due today · ' : 'Follow up '}${new Date(r.followup_due + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>` : '';
   const btn = (a, label, cls = '') => `<button class="smp-btn ${cls}" onclick="Samples.act('${id}','${a}')">${label}</button>`;
-  const acts = !edit ? '' : r.status === 'requested' ? btn('sent', 'Mark sent', 'pri') + btn('cancelled', 'Cancel')
-    : r.status === 'sent' ? ['positive', 'negative', 'order_placed'].map(k => btn(k, RESULT_LABEL[k])).join('') + btn('cancelled', 'Cancel')
+  const acts = !edit ? '' : r.status === 'requested' ? btn('sent', 'Mark sent', 'pri') + btn('cancelled', 'Cancel sample')
+    : r.status === 'sent' ? ['positive', 'negative', 'order_placed'].map(k => btn(k, RESULT_LABEL[k])).join('') + btn('cancelled', 'Cancel sample')
     : r.status === 'feedback' ? btn('done', 'Mark done', 'pri') : '';
   const rep = r.reps?.name || 'Unknown';
   return `<div class="intel-card">
     <div class="intel-card-top"><div class="intel-card-info">
+      <span class="deal-status-pill smp-${r.status}">${STATUS_LABEL[r.status]}${r.feedback_result ? ' · ' + RESULT_LABEL[r.feedback_result] : ''}</span>
       <div class="intel-card-competitor">${escHtml(r.product_name)}${r.qty ? ' · ' + escHtml(r.qty) : ''}</div>
-      <div class="intel-card-product">${escHtml(r.customer_name)}${r.customer_area ? ' · ' + escHtml(r.customer_area) : ''}</div></div>
-      <div class="intel-card-price"><span class="deal-status-pill smp-${r.status}">${STATUS_LABEL[r.status]}${r.feedback_result ? ' · ' + RESULT_LABEL[r.feedback_result] : ''}</span>${due}</div></div>
+      <div class="intel-card-product">${escHtml(r.customer_name)}${r.customer_area ? ' · ' + escHtml(r.customer_area) : ''}</div>${due}</div></div>
     ${r.notes ? `<div class="intel-card-notes">${escHtml(r.notes)}</div>` : ''}
     <div class="intel-card-foot">${avatarHtml(rep, repColorByName(rep), 20)}<span class="intel-card-rep">${escHtml(rep)}</span>
       <span class="intel-card-date">${escHtml(SRC[r.source] || '')}</span></div>
@@ -143,6 +143,7 @@ window.Samples = {
   async act(id, action) {
     const r = S.rows.find(x => x.id === id); if (!r) return;
     const patch = stepPatch(r, action, today(), new Date().toISOString()); if (!patch) return;
+    if (action === 'cancelled' && !await confirmDialog('Cancel this sample?')) return; // the button is big now; avoid a mis-tap
     const { error, count } = await supabase.from('sample_requests').update({ ...patch, updated_at: new Date().toISOString() }, { count: 'exact' }).eq('id', id);
     if (error || !count) { showToast("Couldn't update — " + (error?.message || 'no permission'), 5000); return; }
     Object.assign(r, patch); badge(); render();
