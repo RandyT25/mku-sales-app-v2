@@ -225,7 +225,7 @@ function reportHtml() {
     ${S.error ? `<div class="intel-form-error">${escHtml(S.error)}</div>` : ''}
     <div class="sm-sec">Overall</div><div class="smd-kpis">
       ${kpi(o.total, 'Customers')}${kpi(o.active, 'Active', fmtPct(o.activePct))}${kpi(o.stopped, 'Stopped')}${kpi(o.never, 'Never')}${kpi(num(o.qty), 'Qty (ctn)')}
-      ${kpi(rp(o.value), 'Sales value')}${kpi(latest.length, 'Feedback')}${kpi(latest.filter(r => r.details?.followup_required).length, 'Follow-ups')}</div>
+      ${kpi(fmtShort(o.value), 'Sales value')}${kpi(latest.length, 'Feedback')}${kpi(latest.filter(r => r.details?.followup_required).length, 'Follow-ups')}</div>
     <div class="smd-note">${noteStatus()}</div>
     <div class="sm-sec">By month</div>${table(['Month', 'Buying customers', 'Qty (ctn)', 'Value'], monthly(custs, months()).map(m => [escHtml(m.month), m.customers, num(m.qty), rp(m.value)]))}
     <div class="smd-note">The latest month may be incomplete.</div>
