@@ -164,7 +164,10 @@ Deno.serve(async (req) => {
 
     const part = url.searchParams.get('part');
     if (type === 'customers' && (part === 'core' || part === 'products')) {
-      const doc = await loadDoc('customers.js');
+      // Older years sit beside the newest as customers-<year>.js.
+      const year = url.searchParams.get('year');
+      if (year !== null && !/^20\d\d$/.test(year)) return fail(400, 'invalid year');
+      const doc = await loadDoc(year ? `customers-${year}.js` : 'customers.js');
       if (typeof doc === 'number') return fail(502, `upstream ${doc}`);
       return send(JSON.stringify(splitCustomers(doc.text)[part]), 'application/json; charset=utf-8', doc.hit);
     }

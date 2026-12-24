@@ -1708,6 +1708,11 @@ details[open] > summary .tk-chev { transform:rotate(180deg); }
 .cm-facts { margin:6px 16px 0; padding:10px 0; border-bottom:1px solid var(--border); }
 .cm-section-title { font-size:.9rem; text-transform:none; letter-spacing:0; color:var(--txt); padding:16px 16px 8px; }
 .cm-section-title small { display:block; font-size:.74rem; font-weight:500; color:var(--txt3); margin-top:1px; }
+.cm-years { display:flex; gap:2px; margin:12px 12px 0; padding:3px; background:var(--bg); border-radius:var(--r-md); }
+.cm-years:empty { display:none; }
+.cm-year { flex:1; min-height:44px; border:0; border-radius:var(--r-sm); background:none; font-size:.76rem; font-weight:700; color:var(--txt2); }
+.cm-year b { display:block; font-family:var(--mono); font-size:.9rem; }
+.cm-year.active { background:var(--surface); color:var(--red); box-shadow:var(--shadow-card); }
 .cm-bars-head { display:flex; justify-content:space-between; align-items:baseline; }
 .cm-bars-head b { font-family:var(--mono); font-size:.9rem; color:var(--txt2); }
 .cm-bars-head b.picked { color:var(--red); }

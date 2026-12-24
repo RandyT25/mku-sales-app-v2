@@ -58,7 +58,7 @@ function givenHtml() {
   const list = getRepCustomerList().filter(c => c.samples?.length).sort((a, b) => last(b) - last(a) || a.name.localeCompare(b.name));
   return `<div class="sm-sec">Customers given samples (${list.length})</div><div class="sm-list">${list.map(c =>
     `<div class="sm-row sm-row-static"><span class="sm-row-main"><b>${escHtml(c.name)}</b><small>${escHtml(c.sales)} · ${escHtml(c.area || '')}</small>${[...c.samples].sort((a, b) => monthIdx(b.month) - monthIdx(a.month)).map(p =>
-      `<small>${escHtml(MONTH_SHORT[p.month] || p.month)} · ${escHtml(p.name)} × ${p.qty}</small>`).join('')}</span></div>`).join('') || '<div class="cust-empty">No samples recorded</div>'}</div>`;
+      `<small>${escHtml(monthShort(p.month))} · ${escHtml(p.name)} × ${p.qty}</small>`).join('')}</span></div>`).join('') || '<div class="cust-empty">No samples recorded</div>'}</div>`;
 }
 
 function render() {

@@ -4,8 +4,7 @@
 //   Active  = bought Balian water in one of the latest 2 months of the sales feed.
 //   Stopped = bought earlier in the feed, not in those months.
 //   Never   = customer in the feed with no Balian water.
-// ponytail: the feed only holds the current year, so "Never" and "Stopped"
-// reset every January; needs a multi-year feed to fix.
+// Status and last month use every loaded month; quantities and values use the last 12.
 
 export const STATUS = {
   never:   { label: 'Never',   tone: 'bad' },
@@ -13,6 +12,7 @@ export const STATUS = {
   active:  { label: 'Active',  tone: 'good' },
 };
 const RECENT_MONTHS = 2;
+const SUM_MONTHS = 12;
 const DEPOSIT = /deposit|embalas|crate|return bottle|retur/i; // deposit, embalase/embalasi, crates, bottle returns
 
 const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toUpperCase();
@@ -40,6 +40,7 @@ export function buildCustomers(entries, months) {
     for (const r of c.rows) {
       const m = months.indexOf(r.month);
       last = Math.max(last, m);
+      if (m >= 0 && m < months.length - SUM_MONTHS) continue; // older than the sum window
       const it = items.get(r.name) || { name: r.name, qty: 0, value: 0, last: -1 };
       it.qty += r.qty; it.value += r.value; it.last = Math.max(it.last, m);
       items.set(r.name, it);
@@ -70,7 +71,7 @@ export function breakdown(customers, field) {
 }
 
 export function monthly(customers, months) {
-  return months.map(month => {
+  return months.slice(-SUM_MONTHS).map(month => {
     const o = { month, customers: 0, qty: 0, value: 0 };
     for (const c of customers) {
       const rows = c.rows.filter(r => r.month === month);

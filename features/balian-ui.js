@@ -81,7 +81,7 @@ function repListHtml() {
   if (!S.shown.length) return '<div class="cust-empty">No matching customers</div>';
   const row = (c, i) => {
     const a = answers.get(c.key);
-    const bought = c.items.length ? `${num(c.qty)} ctn · last ${c.lastMonth}` : 'No Balian this year';
+    const bought = c.items.length ? `${num(c.qty)} ctn · last ${c.lastMonth}` : c.lastMonth ? `last ${c.lastMonth}` : 'No Balian this year';
     return `<button class="sm-row" onclick="Balian.open(${i})">
       <span class="sm-row-main"><b>${escHtml(c.name)}</b><small>${escHtml(c.area)}${c.group ? ' · ' + escHtml(c.group) : ''}</small><small>${escHtml(bought)}</small></span>
       <span class="smd-fb-sum">${statusChip(c)}${a ? answerChip(a) : ''}</span></button>`;
@@ -130,7 +130,7 @@ function formHtml() {
     <div class="sm-bar-top"><button class="sm-back" onclick="Balian.back()">‹ Back</button>${statusChip(c)}</div>
     <div class="sm-cust">${escHtml(c.name)}</div>
     <div class="sm-sub">${escHtml(c.area)}${c.group ? ' · ' + escHtml(c.group) : ''} · <button class="smd-link" onclick="Balian.profile()">Customer profile</button></div>
-    <div class="smd-ins">${c.items.length ? c.items.map(i => `<div class="smd-li"><span>${escHtml(i.name)} <small>last ${escHtml(i.last)}</small></span><b>${num(i.qty)} ctn</b></div>`).join('') : '<small class="smd-empty">No Balian this year</small>'}</div>
+    <div class="smd-ins">${c.items.length ? c.items.map(i => `<div class="smd-li"><span>${escHtml(i.name)} <small>last ${escHtml(i.last)}</small></span><b>${num(i.qty)} ctn</b></div>`).join('') : `<small class="smd-empty">${c.lastMonth ? 'last ' + escHtml(c.lastMonth) : 'No Balian this year'}</small>`}</div>
     ${saved ? `<div class="smd-note">Last feedback ${date(saved)}</div>` : ''}
     <div class="sm-sec">Customer feedback</div>
     <div class="sm-card"><div class="sm-card-body">
@@ -171,7 +171,7 @@ function coverageHtml(entries, latest) {
     people.map(p => [`<b>${escHtml(p.sales)}</b>`, p.total, p.active, p.stopped, p.never, fmtPct(p.activePct), `${p.got}/${p.todo}<small>${fmtPct(pct(p.got, p.todo))}</small>`, num(p.qty), rp(p.value)]));
 
   const line = c => `<div class="smd-li"><span>${escHtml(c.name)} <small>${escHtml(c.area)}</small></span>${c.mine ? answerChip(c.mine) : ''}
-    <small>${c.items.length ? `${num(c.qty)} ctn · last ${escHtml(c.lastMonth)}` : ''}${c.status !== 'active' && !c.mine ? (c.items.length ? ' · ' : '') + (c.other ? 'No feedback (answered by ' + escHtml(c.other) + ')' : 'No feedback') : ''}</small></div>`;
+    <small>${c.items.length ? `${num(c.qty)} ctn · last ${escHtml(c.lastMonth)}` : c.lastMonth ? `last ${escHtml(c.lastMonth)}` : ''}${c.status !== 'active' && !c.mine ? (c.lastMonth ? ' · ' : '') + (c.other ? 'No feedback (answered by ' + escHtml(c.other) + ')' : 'No feedback') : ''}</small></div>`;
   const cards = people.map(p => `<details class="smd-fb"><summary class="smd-fb-top"><b>${escHtml(p.sales)}</b>
       <span class="smd-fb-sum">${chip('good', p.active + ' active')}${chip('warn', p.stopped + ' stopped')}${chip('bad', p.never + ' never')}</span></summary>
     ${['stopped', 'never', 'active'].map(st => {
