@@ -1741,3 +1741,9 @@ details[open] > summary .tk-chev { transform:rotate(180deg); }
 .smd-fb > summary.smd-fb-top > b { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .smd-fb > summary::after { order:1; }
 .smd-fb > summary.smd-fb-top > .smd-fb-sum { order:2; flex-basis:100%; justify-content:flex-start; margin-left:0; }
+
+/* ── MANAGER / BISDEV / NESTLÉ HOME ── */
+.hm-tools { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.target-hero .th-rep { margin-bottom:8px; }
+/* Small phones: give the name the room, not the mini bar. */
+@media (max-width: 400px) { .ac-bar-wrap { width:44px; } .ac-row { gap:8px; } }
