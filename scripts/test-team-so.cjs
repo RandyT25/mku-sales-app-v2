@@ -15,4 +15,11 @@ const html = buildTeamSOHtml(getTodaySO());
 assert(html.includes('40 (2 reps)'));
 assert(html.indexOf('▸ B') < html.indexOf('▸ A')); // biggest first
 assert(buildTeamSOHtml([]).includes('No orders recorded yet'));
+
+// Bisdev split.
+const stock = { d: { MKU: [{ code: 'B1', name: 'Flour', cat: 'Bakery' }, { code: 'D1', name: 'Syrup', cat: 'Beverage' },
+  { code: 'N1', name: 'Milo', cat: 'Nestle' }, { code: 'M1', name: 'Beef', cat: 'Frozen Meat' }], MKS: [] } };
+const div = new Function('RAW', cut('let _catFor', '// Manager/Bisdev: the latest') + 'return productDivision;')({ stock_by_date: stock });
+assert.deepStrictEqual([div('b1'), div('', 'Syrup'), div('N1'), div('M1'), div('?', 'Unlisted Butter'), div('?', 'BALIAN Glass')],
+  ['bakery', 'beverage', null, 'food', 'food', null]);
 console.log('ok');

@@ -856,8 +856,9 @@ const _FJ_OLD_COLS = { 'Nama Customer': 'Nama Cust', 'Nama Barang': 'Nama Brg', 
 function _fjSheetRows(ws) {
   const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
   const head = grid.findIndex(r => r.includes('No. SO'));
-  if (head < 0 || !grid[head].includes('KETERANGAN')) return XLSX.utils.sheet_to_json(ws, { defval: '' });
-  const keys = grid[head].map(k => _FJ_OLD_COLS[k] || k);
+  // MKU writes "Keterangan", MKS "KETERANGAN".
+  if (head < 0 || !grid[head].some(k => /^keterangan$/i.test(k))) return XLSX.utils.sheet_to_json(ws, { defval: '' });
+  const keys = grid[head].map(k => _FJ_OLD_COLS[/^keterangan$/i.test(k) ? 'KETERANGAN' : k] || k);
   return grid.slice(head + 1).map(cells => {
     const row = Object.fromEntries(keys.map((k, i) => [k, cells[i] ?? '']));
     const d = String(row['Tgl. Kirim']).match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);

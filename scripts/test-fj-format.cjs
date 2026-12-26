@@ -16,4 +16,6 @@ assert.strictEqual(old[0]['Tgl. Kirim'].getDate(), 24);
 assert.strictEqual(old[1].KET, 'FULFILLED');
 const now = rows(XLSX.utils.aoa_to_sheet([['No. SO', 'Nama Cust', 'KET'], ['SO-1', 'Cafe', ' UNFULFILLED']]));
 assert.strictEqual(now[0]['Nama Cust'], 'Cafe');
+const mku = rows(XLSX.utils.aoa_to_sheet([['Sales Order'], [], ['Tgl. Kirim', 'No. SO', 'Nama Customer', 'Keterangan'], ['26-12-2026', 'SO-1', 'Cafe', 'KOSONG']]));
+assert.deepStrictEqual([mku[0]['Nama Cust'], mku[0]['Tgl. Kirim'].getDate(), mku[0].KET], ['Cafe', 26, 'UNFULFILLED']);
 console.log('ok');
