@@ -6,7 +6,7 @@
   <title>MKU · MKS Sales V2</title>
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles/app.css">
   <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,6 +16,8 @@
   <meta name="theme-color" content="#AD1F28">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <script>
+    // Default 250 entries can fill up and drop the esm.sh ones _saveShell() needs.
+    performance.setResourceTimingBufferSize?.(1000);
     // These were plain static <script> tags with no cache-busting, unlike
     // the dynamically-loaded lib/app-core.js below (which already busts
     // hourly). GitHub Pages caches individual files for 10 minutes
@@ -36,6 +38,7 @@
     });
     document.write('<link rel="preload" as="script" href="lib/app-core.js?v=' + _cacheBust + '">');
     document.write('<script src="lib/write-queue.js?v=' + _cacheBust + '"><' + '/script>');
+    document.write('<script src="lib/saved-data.js?v=' + _cacheBust + '"><' + '/script>');
     document.write('<script src="lib/i18n.js?v=' + _cacheBust + '"><' + '/script>');
   </script>
 </head>
@@ -84,6 +87,7 @@
       </button>
     </div>
   </header>
+  <button type="button" class="saved-strip hidden" id="saved-strip" aria-live="polite" onclick="_refreshCurrentScreen({showToast:true})"></button>
 
   <div class="screens" id="screens">
 
@@ -171,6 +175,8 @@
         </div>
 
         <div class="toolkit-section active" id="tksec-catalogs">
+          <button class="pl-pdf" id="pdf-save" style="margin:0" onclick="savePdfs()" hidden></button>
+          <div id="pdf-save-msg" role="status"></div>
           <div class="catalog-card mku-card">
             <a class="catalog-card-body" href="MKU Catalog 2026.pdf" target="_blank">
               <div class="catalog-card-logo">
@@ -768,23 +774,54 @@ function _dataLoaded() {
 }
 
 // _showLogin() + selectRep() are both synchronous, so calling them back to
-// back here (after the one async restoreSession() await) means the browser
+// back here (the session was already checked in _boot()) means the browser
 // never gets a chance to paint the rep-picker frame in between — a rep with
 // a still-valid session goes straight into the app with no visible flash of
 // the login screen on a normal reload. _showLogin() still always runs first
 // so the picker DOM/dropdown exists underneath for when logout() is used.
+// Runs fn once the browser is idle (Safari has no requestIdleCallback) and gives back its result.
+const idle = (fn, timeout) => new Promise(r => (window.requestIdleCallback || setTimeout)(() => r(fn()), window.requestIdleCallback ? { timeout } : 0));
+let _bootRep = null; // the signed-in rep's row, from the server or the saved copy
 function _bootAuth() {
-  waitForGlobal('AppAuth').then(() => window.AppAuth.restoreSession()).then(repRow => {
-    _showLogin();
-    if (repRow) {
-      const idx = REP_CONFIG.findIndex(r => r.name === repRow.name || r.dbName === repRow.name);
-      if (idx !== -1) {
-        const authInfo = { repId: repRow.id, authUserId: repRow.auth_user_id, isManager: repRow.is_manager, phone: repRow.phone, photoUrl: repRow.photo_url, bisdevCategory: repRow.bisdev_category, isNestleCoordinator: repRow.is_nestle_coordinator, isSuperAdmin: repRow.is_super_admin };
-        if (repRow.is_super_admin) { _superAdminOwnIdx = idx; _superAdminOwnAuthInfo = authInfo; }
-        selectRep(idx, authInfo);
-      }
+  const repRow = _bootRep;
+  _showLogin();
+  if (repRow) {
+    const idx = REP_CONFIG.findIndex(r => r.name === repRow.name || r.dbName === repRow.name);
+    if (idx !== -1) {
+      const authInfo = { repId: repRow.id, authUserId: repRow.auth_user_id, isManager: repRow.is_manager, phone: repRow.phone, photoUrl: repRow.photo_url, bisdevCategory: repRow.bisdev_category, isNestleCoordinator: repRow.is_nestle_coordinator, isSuperAdmin: repRow.is_super_admin };
+      if (repRow.is_super_admin) { _superAdminOwnIdx = idx; _superAdminOwnAuthInfo = authInfo; }
+      selectRep(idx, authInfo);
     }
-  }).catch(e => { console.error('restoreSession error:', e); _showLogin(); });
+  }
+  // A plain delay: Safari has no requestIdleCallback.
+  if (!window._usingSaved) { setTimeout(_saveShell, 5000); return; }
+  // Saved customers first, then the update, so old data never lands on top of new.
+  idle(() => _loadCustomersThenShow({ saved: true }).then(() => _refreshCurrentScreen()), 2500);
+}
+
+// This version just booted fine: have sw.js keep a copy for opening offline.
+function _saveShell() {
+  navigator.serviceWorker?.ready.then(r => r.active.postMessage({
+    type: 'save-shell',
+    extra: performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith('https://esm.sh/')),
+  }));
+}
+
+// After a good load: puts everything the rep might open without signal on the
+// phone, and says so once a day. Needs both the data and sw.js's copy of the app.
+async function _prepareOffline() {
+  _saveShell();
+  if (!window.caches || !await window.DashboardData.saveForOffline()) return;
+  // sw.js stores the esm.sh files last, so one of them means the copy is whole.
+  const shellSaved = async () => (await (await caches.open('shell')).keys()).some(r => r.url.startsWith('https://esm.sh/'));
+  for (let i = 0; !await shellSaved(); i++) {
+    if (i === 30) return;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  const today = new Date().toDateString();
+  if (!window._currentRep || localStorage.getItem('mkuv2_offline_toast') === today) return;
+  localStorage.setItem('mkuv2_offline_toast', today);
+  showToast('Ready for offline use');
 }
 
 // A failed load (e.g. the dashboard-proxy Edge Function hiccups, or a
@@ -794,7 +831,7 @@ function _bootAuth() {
 // exact same flow and can fail again the same way. Now offers a real
 // retry (re-attempts the data load in place) and a "start over" escape
 // hatch (signs out and reloads to a fresh login) instead of a dead end.
-function _dataFailed(err) {
+function _dataFailed(err, msg = "Couldn't load your data — check your connection.") {
   clearInterval(_barTimer);
   console.error('boot data load failed:', err);
   const spinner = document.querySelector('.load-spinner');
@@ -808,12 +845,13 @@ function _dataFailed(err) {
   el.style.letterSpacing = 'normal';
   el.style.textAlign = 'center';
   el.innerHTML = `
-    <div style="margin-bottom:14px">Couldn't load your data — check your connection.</div>
+    <div style="margin-bottom:14px">${msg}</div>
     <button onclick="_retryDataLoad(this)" style="display:block;width:220px;margin:0 auto 10px;padding:11px;border-radius:10px;border:none;background:#AD1F28;color:#fff;font-size:.85rem;font-weight:700;letter-spacing:normal;text-transform:none">Retry</button>
     <button onclick="_startOver(this)" style="display:block;width:220px;margin:0 auto;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:transparent;color:rgba(255,255,255,0.7);font-size:.8rem;letter-spacing:normal;text-transform:none">Log Out &amp; Start Over</button>`;
 }
 
 function _retryDataLoad(btn) {
+  if (!window.AppAuth || !window.DashboardData || !window.SavedData) return location.reload(); // the app's own files never arrived
   const el = document.getElementById('load-msg');
   if (el) { el.style.textAlign = ''; el.innerHTML = 'Retrying…'; }
   const spinner = document.querySelector('.load-spinner');
@@ -828,7 +866,7 @@ function _retryDataLoad(btn) {
       if (b) b.style.width = p + '%';
     }, 400);
   })();
-  _loadAllData().then(_dataLoaded).catch(_dataFailed);
+  _bootFromServer().catch(_dataFailed);
 }
 
 async function _startOver(btn) {
@@ -855,7 +893,7 @@ const _fjRowCache = {};
 const _fjBytes = {};
 async function _fjPrefetch() {
   const list = await _fjFileList();
-  if (!list) return; // listing failed: fall back to one-by-one
+  if (!list) return; // listing failed
   const days = [1, 2, 3, 4].map(function(i) { const d = new Date(); d.setDate(d.getDate() + i); return d.getDate(); }).concat(_fjTodayDay);
   ['MKU', 'MKS'].forEach(function(prefix) {
     days.forEach(function(day) {
@@ -889,12 +927,19 @@ function _fjSheetRows(ws) {
     return row;
   });
 }
+// Only the file list and files on it are requested, so any failure (no signal, or the
+// proxy's 502 for a GitHub hiccup) is an error, not "no file today": stop trying, and
+// _loadFJAll() falls back to the saved rows without overwriting them.
+function _fjFailed(e) {
+  window._fjNetErr = true;
+  throw e;
+}
 async function _loadFJExcel(filename, varName) {
   try {
     if (!_fjRowCache[filename]) {
       const pending = _fjBytes[filename] || window.DashboardData.loadFJExcel(filename);
       delete _fjBytes[filename];
-      const buf = await pending;
+      const buf = await pending.catch(_fjFailed);
       const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
       _fjRowCache[filename] = _fjSheetRows(wb.Sheets[wb.SheetNames[0]]);
     }
@@ -925,14 +970,13 @@ function _fjIsStale(rows) {
 // Which files actually exist in uploads/ right now — fetched once per boot
 // and shared between the MKU/MKS calls below, so we don't blindly request
 // (and fail, loudly logged by the browser regardless of try/catch) dates
-// that haven't been uploaded yet. Falls back to null ("unknown") if the
-// listing itself fails, in which case _loadFJDiv below degrades to the old
-// try-every-date behavior — a safety net, not a new failure mode.
+// that haven't been uploaded yet. If the listing itself fails, _fjNetErr is set
+// and the saved rows are shown.
 let _fjListPromise = null;
 function _fjFileList() {
   if (!_fjListPromise) {
-    _fjListPromise = window.DashboardData.listFJFiles().catch(function(e) {
-      console.warn('FJ file list failed, falling back to date guessing', e.message || e);
+    _fjListPromise = window.DashboardData.listFJFiles().catch(_fjFailed).catch(function(e) {
+      console.warn('FJ file list failed', e.message || e);
       return null;
     });
   }
@@ -945,11 +989,13 @@ function _fjFileList() {
 // The day may be written with or without a leading zero ("MKU 9" / "MKU 09").
 async function _loadFJDay(prefix, day, varName) {
   const list = await _fjFileList();
+  if (window._fjNetErr) return false;
   for (const d of new Set([String(day), String(day).padStart(2, '0')])) {
     for (const ext of ['.xlsx', '.xls']) {
       const file = prefix + ' ' + d + ext;
       if (list && !list.includes(file)) continue; // known not to exist yet — skip
       await _loadFJExcel(file, varName);
+      if (window._fjNetErr) return false;
       if (!_fjIsStale(window[varName] || [])) return true;
     }
   }
@@ -981,10 +1027,36 @@ window._reloadFJ = function(force) {
   return _loadFJAll();
 };
 
+// Shows the delivery rows kept on this phone. app-core.js judges them by the day
+// they were saved (window._fjSavedAt). With nothing saved, `keep` is shown as is.
+window._restoreSavedFJ = async function(keep) {
+  const rec = await window.SavedData.get('fj');
+  if (!rec && !keep) return;
+  [window.FJ_MKU, window.FJ_MKS] = rec ? rec.value : keep;
+  if (rec) window._fjSavedAt = rec.at;
+  window._fjNameMap = null;
+};
+
 function _loadFJAll() {
+  const gen = window.SavedData.gen();
+  const before = [window.FJ_MKU || [], window.FJ_MKS || []];
+  window._fjNetErr = false;
   return new Promise(function(resolve) {
+    const finish = async function() {
+      if (window._fjNetErr) {
+        _fjLoadedAt = 0; // try again on the next refresh
+        await window._restoreSavedFJ(before);
+      } else {
+        window._fjSavedAt = 0;
+        window.SavedData.put('fj', [window.FJ_MKU, window.FJ_MKS], gen);
+      }
+      resolve(); // before drawing: a drawing error must not leave a refresh waiting
+      if (window._currentRep && typeof renderTarget === 'function') {
+        renderTarget();
+      }
+    };
     (window.XLSX ? function(ok) { ok(); } : function(ok, fail) {
-      _loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', ok, fail);
+      _loadScript('lib/vendor/xlsx.full.min.js', ok, fail);
     })(
       function() {
         // Sequential, not Promise.all: parsing 4 workbooks at once spiked
@@ -995,14 +1067,9 @@ function _loadFJAll() {
           await _loadFJDiv('MKS', 'FJ_MKS');
           await _loadFJDay('MKU', _fjTodayDay, 'FJ_MKU_TODAY');
           await _loadFJDay('MKS', _fjTodayDay, 'FJ_MKS_TODAY');
-        })().catch(function(e) { console.warn('FJ load failed', e); }).then(function() {
-          if (window._currentRep && typeof renderTarget === 'function') {
-            renderTarget();
-          }
-          resolve();
-        });
+        })().catch(function(e) { console.warn('FJ load failed', e); }).then(finish);
       },
-      function() { window.FJ_MKU = []; window.FJ_MKS = []; window.FJ_MKU_TODAY = []; window.FJ_MKS_TODAY = []; resolve(); }
+      function() { window._fjNetErr = true; finish(); }
     );
   });
 }
@@ -1014,49 +1081,58 @@ function _loadFJAll() {
 // call this after a fresh login when no session existed yet at boot time.
 async function _loadAllData() {
   await window.DashboardData.loadSales();
+  window._savedAt = Date.now();
   // customers.js is ~4.8 MB of JS — parsing it blocks the main thread, so
   // wait until first render is done and the browser is idle. Screens that
   // need it already handle _customersReady and re-render when it lands.
-  const idle = window.requestIdleCallback || setTimeout;
-  idle(function() {
-    window.DashboardData.loadCustomers().then(function() {
-      window._customersReady = true; window._customersAt = Date.now();
-      if (window._custTabOpen) renderCustomers();
-      if (typeof window.refreshCustIfOpen === 'function') window.refreshCustIfOpen();
-    }).catch(function() { window._customersReady = false; });
-  }, { timeout: 2500 });
   // Same for SheetJS + Excel parsing.
-  idle(_loadFJAll, { timeout: 4000 });
+  Promise.all([idle(_loadCustomersThenShow, 2500), idle(_loadFJAll, 4000)]).then(_prepareOffline);
 }
 window._loadAllData = _loadAllData;
 
+function _loadCustomersThenShow(opts) {
+  return window.DashboardData.loadCustomers(opts).then(function(at) {
+    window._customersReady = true; window._customersAt = at;
+    if (window._custTabOpen) renderCustomers();
+    if (typeof window.refreshCustIfOpen === 'function') window.refreshCustIfOpen();
+  }).catch(function(e) { console.warn('customers', e); window._customersReady = false; });
+}
+
 // ── STEP 3: Kick off boot ──
-// Data requires an authenticated session now, so the real, authoritative
-// restoreSession() (lib/auth.js — validates the session server-side AND
-// checks reps.active, signing out cleanly if either fails) decides whether
-// to fetch data immediately. Imported directly here (not via window.AppAuth)
-// since app-core.js — which _bootAuth() normally waits for via
-// waitForGlobal — hasn't loaded yet at this point in boot. _bootAuth() below
-// re-checks the session once app-core.js is ready; the extra round trip is
-// a minor, acceptable cost for reusing one single source of truth for
-// "is this session actually still valid" instead of a second, shallower check.
-Promise.all([
-  import('./lib/auth.js?v=' + _cacheBust),
-  import('./lib/dashboard-data.js?v=' + _cacheBust),
-]).then(function(mods) {
-  return mods[0].restoreSession();
-}).then(function(repRow) {
-  if (repRow) {
-    _loadAllData().then(_dataLoaded).catch(_dataFailed);
-  } else {
+// A phone with saved data opens on it at once, without waiting for any network;
+// _bootAuth() then checks the session and updates everything in the background.
+async function _boot() {
+  await Promise.all([
+    import('./lib/auth.js?v=' + _cacheBust),
+    import('./lib/dashboard-data.js?v=' + _cacheBust),
+  ]);
+  if (!localStorage.getItem('mkuv2-auth')) {
+    window.SavedData.clear();
     window._dataPending = true;
-    _dataLoaded();
+    return _dataLoaded();
   }
-}).catch(function(e) {
-  console.error('boot session check failed:', e);
-  window._dataPending = true;
+  const rep = await window.SavedData.get('rep');
+  const at = rep && await window.DashboardData.loadSales({ saved: true });
+  if (!at) return _bootFromServer();
+  window._usingSaved = true;
+  window._savedAt = at;
+  _bootRep = rep.value;
+  _fjLoadedAt = 0; // nothing downloaded yet, so the update must include deliveries
+  await window._restoreSavedFJ();
   _dataLoaded();
-});
+}
+
+// checkSession() (lib/auth.js) validates the session with the server AND checks
+// reps.active, signing out cleanly if either fails.
+async function _bootFromServer() {
+  const { status, rep } = await window.AppAuth.checkSession();
+  if (status === 'unreachable') return _dataFailed(status, 'No connection and no saved data yet. Open the app once with signal.');
+  _bootRep = rep;
+  if (rep) await _loadAllData();
+  else window._dataPending = true;
+  _dataLoaded();
+}
+_boot().catch(_dataFailed);
 </script>
 
 <!-- ANNOUNCEMENT PANEL -->

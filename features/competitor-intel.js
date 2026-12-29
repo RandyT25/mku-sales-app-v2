@@ -27,8 +27,9 @@ export async function uploadPhoto(repId, logId, file) {
 }
 
 export async function updateLog(id, patch) {
-  const { error } = await supabase.from('competitor_logs').update(patch).eq('id', id);
+  const { error, count } = await supabase.from('competitor_logs').update(patch, { count: 'exact' }).eq('id', id);
   if (error) throw error;
+  if (!count) throw Object.assign(new Error("You don't have permission to edit this entry."), { code: 'NO_ROWS' }); // see deleteLog()
 }
 
 export async function deleteLog(id) {
@@ -39,7 +40,7 @@ export async function deleteLog(id) {
   // as success with zero rows affected, not an error. Without this check
   // the UI would show a false "Entry deleted" toast and the row would
   // just reappear on the next refresh.
-  if (!count) throw new Error("You don't have permission to delete this entry.");
+  if (!count) throw Object.assign(new Error("You don't have permission to delete this entry."), { code: 'NO_ROWS' });
 }
 
 window.CompetitorIntel = { fetchLogs, createLog, updateLog, deleteLog, uploadPhoto };

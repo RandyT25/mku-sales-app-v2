@@ -2,8 +2,9 @@ import { supabase } from '../lib/supabase-client.js';
 import { signPhotos } from '../lib/photo-url.js';
 
 export async function updatePhone(repId, phone) {
-  const { error } = await supabase.from('reps').update({ phone }).eq('id', repId);
+  const { error, count } = await supabase.from('reps').update({ phone }, { count: 'exact' }).eq('id', repId);
   if (error) throw error;
+  if (!count) throw Object.assign(new Error("You don't have permission to edit this profile."), { code: 'NO_ROWS' }); // 0 rows is not an error to Postgres
 }
 
 // Displayable URL for a stored photo_url, or null.

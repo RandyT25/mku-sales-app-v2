@@ -1752,3 +1752,7 @@ details[open] > summary .tk-chev { transform:rotate(180deg); }
 .target-hero .th-rep { margin-bottom:8px; }
 /* Small phones: give the name the room, not the mini bar. */
 @media (max-width: 400px) { .ac-bar-wrap { width:44px; } .ac-row { gap:8px; } }
+
+/* ── SAVED DATA: strip under the top bar + note on delivery cards ── */
+.saved-strip { flex-shrink:0; width:100%; min-height:28px; padding:4px 12px; border:0; border-bottom:1px solid var(--border); background:var(--surface); color:var(--txt2); font-family:inherit; font-size:.72rem; font-weight:600; text-align:center; }
+.tc-saved-note { padding:4px 0 6px; font-size:.72rem; font-weight:600; color:var(--gold); }
