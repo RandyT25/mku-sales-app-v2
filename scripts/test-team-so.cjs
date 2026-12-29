@@ -27,5 +27,5 @@ const team = new Function('REP_CONFIG', 'repOrderMatches', 'feedDisplayName',
   [{ name: 'Picrom' }], (s, c, w, n) => s.startsWith(n), s => s);
 assert.deepStrictEqual([team('Picrom Stalyon'), team('NN Picrom'), team('')], ['Picrom', 'NN Picrom', 'Unknown']);
 assert(!buildTeamSOHtml([{ ...line, sales: 'Fahmi' }, { ...line, sales: '' }, line]).includes('Fahmi'));
-assert(buildTeamSOHtml([{ ...line, sales: 'Fahmi' }]).includes('No orders recorded yet'));
+assert(buildTeamSOHtml([{ ...line, sales: 'Fahmi' }, { ...line, sales: 'Management Bali' }]).includes('No orders recorded yet'));
 console.log('ok');

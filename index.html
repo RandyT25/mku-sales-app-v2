@@ -34,6 +34,7 @@
     ].forEach(function (src) {
       document.write('<script type="module" src="' + src + '?v=' + _cacheBust + '"><' + '/script>');
     });
+    document.write('<link rel="preload" as="script" href="lib/app-core.js?v=' + _cacheBust + '">');
     document.write('<script src="lib/write-queue.js?v=' + _cacheBust + '"><' + '/script>');
     document.write('<script src="lib/i18n.js?v=' + _cacheBust + '"><' + '/script>');
   </script>
@@ -849,6 +850,26 @@ let _fjTodayDay = (new Date()).getDate();
 // div loader already fetched+parsed, so reuse it instead of a second
 // download + XLSX parse. (Rows are read-only everywhere, safe to share.)
 const _fjRowCache = {};
+// Downloads started ahead of time, one per candidate file. Parsing stays
+// one-at-a-time (memory on low-end phones); only the network is parallel.
+const _fjBytes = {};
+async function _fjPrefetch() {
+  const list = await _fjFileList();
+  if (!list) return; // listing failed: fall back to one-by-one
+  const days = [1, 2, 3, 4].map(function(i) { const d = new Date(); d.setDate(d.getDate() + i); return d.getDate(); }).concat(_fjTodayDay);
+  ['MKU', 'MKS'].forEach(function(prefix) {
+    days.forEach(function(day) {
+      [String(day), String(day).padStart(2, '0')].forEach(function(d) {
+        ['.xlsx', '.xls'].forEach(function(ext) {
+          const file = prefix + ' ' + d + ext;
+          if (!list.includes(file) || _fjBytes[file] || _fjRowCache[file]) return;
+          _fjBytes[file] = window.DashboardData.loadFJExcel(file);
+          _fjBytes[file].catch(function() {}); // reported when the file is read
+        });
+      });
+    });
+  });
+}
 // The warehouse exports two layouts. .xlsx has its header on row 1. The old
 // .xls has title rows above the header, other column names, text dates, and
 // marks out-of-stock lines KOSONG. Returns both in the .xlsx shape.
@@ -871,7 +892,9 @@ function _fjSheetRows(ws) {
 async function _loadFJExcel(filename, varName) {
   try {
     if (!_fjRowCache[filename]) {
-      const buf = await window.DashboardData.loadFJExcel(filename);
+      const pending = _fjBytes[filename] || window.DashboardData.loadFJExcel(filename);
+      delete _fjBytes[filename];
+      const buf = await pending;
       const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
       _fjRowCache[filename] = _fjSheetRows(wb.Sheets[wb.SheetNames[0]]);
     }
@@ -954,6 +977,7 @@ window._reloadFJ = function(force) {
   _fjTodayDay = (new Date()).getDate();
   _fjListPromise = null;
   for (const k in _fjRowCache) delete _fjRowCache[k];
+  for (const k in _fjBytes) delete _fjBytes[k];
   return _loadFJAll();
 };
 
@@ -966,6 +990,7 @@ function _loadFJAll() {
         // Sequential, not Promise.all: parsing 4 workbooks at once spiked
         // memory on low-end phones. Today files hit _fjRowCache after the div loads.
         (async function() {
+          await _fjPrefetch();
           await _loadFJDiv('MKU', 'FJ_MKU');
           await _loadFJDiv('MKS', 'FJ_MKS');
           await _loadFJDay('MKU', _fjTodayDay, 'FJ_MKU_TODAY');
