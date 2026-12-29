@@ -12,7 +12,7 @@ const { getTodaySO, buildTeamSOHtml } = new Function('RAW', 'repOrderMatches', '
 assert.equal(getTodaySO().length, 2);       // everyone, duplicates and older days dropped
 assert.equal(getTodaySO('A').length, 1);    // a rep still sees only their own
 const html = buildTeamSOHtml(getTodaySO());
-assert(html.includes('40 (2 reps)'));
+assert(html.includes('Sales · 26 Dec · 40 (2 reps)'));
 assert(html.indexOf('▸ B') < html.indexOf('▸ A')); // biggest first
 assert(buildTeamSOHtml([]).includes('No orders recorded yet'));
 
