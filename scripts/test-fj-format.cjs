@@ -1,5 +1,5 @@
 // Both warehouse layouts must load into the same row shape.
-// Usage: NODE_PATH=<dir with xlsx installed> node scripts/test-fj-format.cjs
+// Usage: npm install, then node scripts/test-fj-format.cjs
 const fs = require('fs'), assert = require('assert'), XLSX = require('xlsx');
 const html = fs.readFileSync('index.html', 'utf8');
 const src = html.slice(html.indexOf('const _FJ_OLD_COLS'), html.indexOf('async function _loadFJExcel'));

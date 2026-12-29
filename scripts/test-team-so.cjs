@@ -6,7 +6,7 @@ const cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 const line = { date: '2026-12-26', sales: 'A', customer: 'X', revenue: 10, product: 'p' };
 const RAW = { latest: '2026-12-26', so: [line, line, { ...line, sales: 'B', revenue: 30 }, { ...line, date: '2026-12-25' }] };
 const { getTodaySO, buildTeamSOHtml } = new Function('RAW', 'repOrderMatches', 'escHtml', 'fmtShort', 'fmtQty', 'getProductName', 'teamRepName',
-  cut('function getTodaySO', 'function getFJData') + cut('function buildTeamSOHtml', '// ════') + 'return { getTodaySO, buildTeamSOHtml };')(
+  cut('function getTodaySO', 'function getFJData') + cut('const isHiddenSales', 'function teamRepName') + cut('function buildTeamSOHtml', '// ════') + 'return { getTodaySO, buildTeamSOHtml };')(
   RAW, sales => sales === 'A', String, String, String, String, s => s);
 
 assert.equal(getTodaySO().length, 2);       // everyone, duplicates and older days dropped
@@ -26,4 +26,6 @@ const team = new Function('REP_CONFIG', 'repOrderMatches', 'feedDisplayName',
   cut('function teamRepName', 'function buildUnfulfilledByRepHtml') + 'return teamRepName;')(
   [{ name: 'Picrom' }], (s, c, w, n) => s.startsWith(n), s => s);
 assert.deepStrictEqual([team('Picrom Stalyon'), team('NN Picrom'), team('')], ['Picrom', 'NN Picrom', 'Unknown']);
+assert(!buildTeamSOHtml([{ ...line, sales: 'Fahmi' }, { ...line, sales: '' }, line]).includes('Fahmi'));
+assert(buildTeamSOHtml([{ ...line, sales: 'Fahmi' }]).includes('No orders recorded yet'));
 console.log('ok');
