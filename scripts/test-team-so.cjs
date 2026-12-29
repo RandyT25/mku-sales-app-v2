@@ -5,9 +5,9 @@ const src = fs.readFileSync(__dirname + '/../lib/app-core.js', 'utf8');
 const cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 const line = { date: '2026-12-26', sales: 'A', customer: 'X', revenue: 10, product: 'p' };
 const RAW = { latest: '2026-12-26', so: [line, line, { ...line, sales: 'B', revenue: 30 }, { ...line, date: '2026-12-25' }] };
-const { getTodaySO, buildTeamSOHtml } = new Function('RAW', 'repOrderMatches', 'escHtml', 'fmtShort', 'fmtQty', 'getProductName',
+const { getTodaySO, buildTeamSOHtml } = new Function('RAW', 'repOrderMatches', 'escHtml', 'fmtShort', 'fmtQty', 'getProductName', 'feedDisplayName',
   cut('function getTodaySO', 'function getFJData') + cut('function buildTeamSOHtml', '// ════') + 'return { getTodaySO, buildTeamSOHtml };')(
-  RAW, sales => sales === 'A', String, String, String, String);
+  RAW, sales => sales === 'A', String, String, String, String, String);
 
 assert.equal(getTodaySO().length, 2);       // everyone, duplicates and older days dropped
 assert.equal(getTodaySO('A').length, 1);    // a rep still sees only their own
